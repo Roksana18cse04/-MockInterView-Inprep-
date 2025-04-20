@@ -1,0 +1,27 @@
+# app/config.py
+
+import os
+
+class Config:
+    PROJECT_NAME = "Video to Audio Converter"
+    VERSION = "1.0"
+
+    UPLOAD_FOLDER = "uploads"
+    OUTPUT_FOLDER = "output"
+    ALLOWED_EXTENSIONS = {'mp4', 'avi', 'mov', 'mkv'}
+    MAX_CONTENT_LENGTH = 100 * 1024 * 1024  # Max file size in bytes (100MB)
+
+    TEMP_VIDEO_PATH = "temp_videos"
+    TEMP_AUDIO_PATH = "temp_audio"
+
+    SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key")
+
+class DevelopmentConfig(Config):
+    DEBUG = True
+    ENV = 'development'
+
+class ProductionConfig(Config):
+    DEBUG = False
+    ENV = 'production'
+
+config = DevelopmentConfig  # Set the environment here (Development/Production)

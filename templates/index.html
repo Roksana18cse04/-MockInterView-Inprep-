@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Interview</title>
+</head>
+<body>
+
+    <h1>Mock Interview: Answer the Question</h1>
+
+    <!-- Video recording section -->
+    <video id="video-player" width="640" height="480" controls></video>
+    <br />
+    <button id="start-recording" onclick="startRecording()">Start Recording</button>
+    <button id="stop-recording" onclick="stopRecording()" disabled>Stop Recording</button>
+    <br />
+    <button id="next-question" onclick="nextQuestion()" disabled>Next Question</button>
+
+    <script>
+        let mediaRecorder;
+        let recordedChunks = [];
+        let videoBlob;
+
+        // Function to start recording
+        function startRecording() {
+            navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+                .then(stream => {
+                    document.getElementById("video-player").srcObject = stream;
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = handleDataAvailable;
+                    mediaRecorder.start();
+
+                    document.getElementById("stop-recording").disabled = false;
+                    document.getElementById("start-recording").disabled = true;
+                })
+                .catch(error => console.error("Error accessing camera: ", error));
+        }
+
+        // Function to stop recording
+        function stopRecording() {
+            mediaRecorder.stop();
+            document.getElementById("stop-recording").disabled = true;
+            document.getElementById("start-recording").disabled = false;
+            document.getElementById("next-question").disabled = false;
+        }
+
+        // Handle data when it's available
+        function handleDataAvailable(event) {
+            if (event.data.size > 0) {
+                recordedChunks.push(event.data);
+            }
+        }
+
+        // Convert recorded chunks into a Blob
+        mediaRecorder.onstop = () => {
+            videoBlob = new Blob(recordedChunks, { type: 'video/webm' });
+            const videoUrl = URL.createObjectURL(videoBlob);
+            document.getElementById("video-player").src = videoUrl;
+
+            // Prepare to upload the video
+            const formData = new FormData();
+            formData.append("file", videoBlob, "candidate_video.webm");
+
+            uploadVideo(formData);
+        };
+
+        // Upload the recorded video to the backend
+        async function uploadVideo(formData) {
+            const response = await fetch("http://127.0.0.1:8000/api/v1/video/analyze/", {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!response.ok) {
+                alert("Failed to upload video.");
+                return;
+            }
+
+            const feedback = await response.json();
+            displayFeedback(feedback);
+        }
+
+        // Function to display feedback after the analysis
+        function displayFeedback(feedback) {
+            alert(`Confidence: ${feedback.confidence}/100`);
+            alert(`Suggestions: ${feedback.suggestions}`);
+        }
+
+        // Function to move to the next question
+        function nextQuestion() {
+            window.location.reload(); // Reload the page or fetch next question data
+        }
+    </script>
+
+</body>
+</html>
