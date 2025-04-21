@@ -8,7 +8,7 @@ app = FastAPI()
 
 # Include the video conversion router
 app.include_router(video_router, prefix="/api/v1/video", tags=["video"])
-
+app.include_router(video_router, prefix="/api/v1/video", tags=["video"])
 @app.get("/")
 def read_root():
     return {"message": f"Welcome to the {config.PROJECT_NAME} API", "version": config.VERSION}
