@@ -59,3 +59,5 @@ def extract_text_from_audio(audio_path: str):
     
     except Exception as e:
         raise Exception(f"Error during speech recognition: {str(e)}")
+
+
