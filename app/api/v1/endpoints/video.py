@@ -1,6 +1,7 @@
 from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import FileResponse
-from app.services.convert import convert_video_to_audio,extract_text_from_audio
+from app.services.VideoToExtractTextandAudio import convert_video_to_audio,extract_text_from_audio
+from app.services.frameCreate import create_frames
 import os
 from app.core.config import config
 import speech_recognition as sr
@@ -9,7 +10,7 @@ import speech_recognition as sr
 router = APIRouter()
 
 
-@router.post("/convert/")
+@router.post("/VideoToExtractText/")
 async def convert(file: UploadFile = File(...)):
     try:
         # Temporary paths based on config
@@ -37,6 +38,15 @@ async def convert(file: UploadFile = File(...)):
 
         # Analyze the extracted text for tone, accuracy, and improvement suggestions
         #analysis_result = analyze_text(extracted_text)
+        
+        #Frame Create from the Vedio
+        
+         # Define the folder where frames will be saved
+        frame_folder_path = os.path.join(config.FRAMES_FOLDER, file.filename.rsplit('.', 1)[0])
+
+        # Create frames from the video
+        create_frames(temp_video_path, frame_folder_path, frame_rate=1)
+
 
         # Clean up the temporary video file after conversion
         os.remove(temp_video_path)
@@ -50,6 +60,8 @@ async def convert(file: UploadFile = File(...)):
     
     except Exception as e:
         return {"error": str(e)}
+        
+    
 
 @router.get("/download-audio/{audio_filename}")
 async def download_audio(audio_filename: str):
