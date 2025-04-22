@@ -35,13 +35,17 @@ async def convert(file: UploadFile = File(...)):
         # Extract text from the audio
         extracted_text = extract_text_from_audio(audio_file_path)
 
+        # Analyze the extracted text for tone, accuracy, and improvement suggestions
+        #analysis_result = analyze_text(extracted_text)
+
         # Clean up the temporary video file after conversion
         os.remove(temp_video_path)
 
-        # Return the transcribed text and audio file name for download
+        # Return the transcribed text, analysis result, and audio file name for download
         return {
             "audio_filename": temp_audio_filename,
-            "transcribed_text": extracted_text
+            "transcribed_text": extracted_text,
+            #"analysis": analysis_result
         }
     
     except Exception as e:

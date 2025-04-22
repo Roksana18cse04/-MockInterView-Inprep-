@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 from app.api.v1.endpoints.video import router as video_router
 from app.core.config import config  # Import configuration settings
+import os
 
 app = FastAPI()
 
