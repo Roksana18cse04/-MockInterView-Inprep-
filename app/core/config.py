@@ -11,6 +11,7 @@ class Config:
 
     # Update the path for the frames directory
     FRAMES_FOLDER = "data/frames"
+    BODY_ANALYSIS_FOLDER = "data/bodyanalysis"
 
     TEMP_VIDEO_PATH = "temp_videos"
     TEMP_AUDIO_PATH = "temp_audio"
