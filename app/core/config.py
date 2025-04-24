@@ -14,7 +14,7 @@ class Config:
     BODY_ANALYSIS_FOLDER = "data/bodyanalysis"
 
     TEMP_VIDEO_PATH = "temp_videos"
-    TEMP_AUDIO_PATH = "temp_audio"
+    TEMP_AUDIO_PATH = "data/audio"
 
     SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key")
 
