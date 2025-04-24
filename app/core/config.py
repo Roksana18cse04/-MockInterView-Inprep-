@@ -12,8 +12,9 @@ class Config:
     # Update the path for the frames directory
     FRAMES_FOLDER = "data/frames"
     BODY_ANALYSIS_FOLDER = "data/bodyanalysis"
+    CSV_PATH = "data/bodyanalysis"
 
-    TEMP_VIDEO_PATH = "temp_videos"
+    TEMP_VIDEO_PATH = "data/video"
     TEMP_AUDIO_PATH = "data/audio"
 
     SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key")
