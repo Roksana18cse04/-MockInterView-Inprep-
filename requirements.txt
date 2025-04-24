@@ -92,3 +92,5 @@ urllib3==2.4.0
 uvicorn==0.34.2
 yarl==1.20.0
    # Adjust to a stable version that fits
+
+pandas
