@@ -1,5 +1,3 @@
-# app/config.py
-
 import os
 
 class Config:
@@ -10,6 +8,10 @@ class Config:
     OUTPUT_FOLDER = "output"
     ALLOWED_EXTENSIONS = {'mp4', 'avi', 'mov', 'mkv'}
     MAX_CONTENT_LENGTH = 100 * 1024 * 1024  # Max file size in bytes (100MB)
+
+    # Update the path for the frames directory
+    FRAMES_FOLDER = "data/frames"
+    BODY_ANALYSIS_FOLDER = "data/bodyanalysis"
 
     TEMP_VIDEO_PATH = "temp_videos"
     TEMP_AUDIO_PATH = "temp_audio"
