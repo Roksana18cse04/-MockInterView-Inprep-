@@ -5,6 +5,7 @@ import os
 
 from app.api.v1.endpoints.video import router as video_router
 from app.api.v1.endpoints.q_generator import router as q_generator_router
+from app.api.v1.endpoints.problem_solving_feedback import router as problem_solving_feedback_router
 
 app = FastAPI()
 
@@ -14,6 +15,9 @@ app.include_router(video_router, prefix="/api/v1/video", tags=["video"])
 
 # Question Generator router
 app.include_router(q_generator_router, prefix="/api/v1/q_generator", tags=["question-generator"])
+
+# Problem Solving Feedback
+app.include_router(problem_solving_feedback_router)
 
 @app.get("/")
 def read_root():
