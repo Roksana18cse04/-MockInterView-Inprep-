@@ -2,6 +2,9 @@
 from fastapi import FastAPI
 from app.core.config import config  # Import configuration settings
 import os
+from dotenv import load_dotenv
+
+load_dotenv()  # Load environment variables from .env file
 
 from app.api.v1.endpoints.video import router as video_router
 from app.api.v1.endpoints.q_generator import router as q_generator_router
@@ -10,7 +13,7 @@ from app.api.v1.endpoints.problem_solving_feedback import router as problem_solv
 app = FastAPI()
 
 # Include the video conversion router
-app.include_router(video_router, prefix="/api/v1/video", tags=["video"])
+
 app.include_router(video_router, prefix="/api/v1/video", tags=["video"])
 
 # Question Generator router
