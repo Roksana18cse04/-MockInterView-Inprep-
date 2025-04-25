@@ -3,7 +3,9 @@ from fastapi.responses import FileResponse
 import os
 import uuid
 from app.services.feedbackGenerateBody import BodyAnalysisService
-from app.services.VideoToExtractTextandAudio import convert_video_to_audio, extract_text_from_audio
+from app.services.VideoToExtractTextandAudio import convert_video_to_audio
+from app.services.FeedbackGenerateArticulation import extract_text_from_audio,generate_articulation_feedback,analyze_audio_metrics
+
 from app.services.frameCreate import create_frames
 from app.core.config import config
 
@@ -34,6 +36,10 @@ async def process_video(file: UploadFile = File(...)):
 
         # Extract text from the audio
         extracted_text = extract_text_from_audio(audio_file_path)
+        audio_metrics = analyze_audio_metrics(audio_file_path)
+
+        # Generate articulation feedback
+        feedback = generate_articulation_feedback(extracted_text, audio_metrics)
 
         # Define the folder where frames will be saved
         frame_folder_path = os.path.join(config.FRAMES_FOLDER, file.filename.rsplit('.', 1)[0])
@@ -47,10 +53,11 @@ async def process_video(file: UploadFile = File(...)):
 
         os.makedirs(analysis_output_folder, exist_ok=True)
         os.makedirs(annotated_frames_folder, exist_ok=True)
+       
 
         # Initialize and run analysis
         analyzer = BodyAnalysisService(analysis_output_folder)
-        csv_path, summary, feedback = analyzer.process_video(
+        csv_path, summary, body_feedback = analyzer.process_video(
             temp_video_path,
             save_frames=True,
             frames_output_folder=annotated_frames_folder
@@ -63,9 +70,10 @@ async def process_video(file: UploadFile = File(...)):
         return {
             "audio_filename": temp_audio_filename,
             "transcribed_text": extracted_text,
+            "articulation_feedback": feedback,  # Include articulation feedback here
             "analysis_csv": csv_path,
             "summary": summary,
-            "feedback": feedback,
+            "body_feedback": body_feedback,
             "annotated_frames_folder": annotated_frames_folder
         }
     

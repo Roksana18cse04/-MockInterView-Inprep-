@@ -1,28 +1,24 @@
-
-
-# app/services/FeedbackGeneratebody.py
 import os
-from dotenv import load_dotenv
-
-load_dotenv()  # Load environment variables from .env file
-
-# Fix for Windows environment where HOME is not set but USERPROFILE is
-if "HOME" not in os.environ and "USERPROFILE" in os.environ:
-    os.environ["HOME"] = os.environ["USERPROFILE"]
-
+import logging
 import cv2
 import mediapipe as mp
 import pandas as pd
-import os
 import uuid
 from datetime import datetime
-from typing import Tuple, Dict, List, Optional
-from clarifai.client.model import Model
+from typing import List, Tuple, Dict, Optional
+import requests
+from dotenv import load_dotenv
 import numpy as np
-import logging
+# Load environment variables from .env file
+load_dotenv()
 
-
+# Set up logging
 logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+
+# Check and set HOME environment variable for Windows systems
+if "HOME" not in os.environ and "USERPROFILE" in os.environ:
+    os.environ["HOME"] = os.environ["USERPROFILE"]
 
 class BodyAnalysisService:
     """Service for analyzing body language and posture in video interviews."""
@@ -64,20 +60,24 @@ class BodyAnalysisService:
         Returns:
             bool: True if eye contact is detected
         """
-        # Use face mesh for precise eye detection if available
-        if face_landmarks:
-            left_iris = face_landmarks.landmark[468]  # Left iris center
-            right_iris = face_landmarks.landmark[473]  # Right iris center
-            iris_center_x = (left_iris.x + right_iris.x) / 2
-            deviation = abs(iris_center_x - 0.5) * frame_width
-            return deviation < 25  # Precise threshold in pixels
-        
-        # Fallback to pose-based detection
-        nose = pose_landmarks[self.mp_pose.PoseLandmark.NOSE]
-        left_eye = pose_landmarks[self.mp_pose.PoseLandmark.LEFT_EYE]
-        eye_center_x = (nose.x + left_eye.x) / 2
-        deviation = abs(eye_center_x - 0.5) * frame_width
-        return deviation < 30
+        try:
+            # Use face mesh for precise eye detection if available
+            if face_landmarks:
+                left_iris = face_landmarks.landmark[468]  # Left iris center
+                right_iris = face_landmarks.landmark[473]  # Right iris center
+                iris_center_x = (left_iris.x + right_iris.x) / 2
+                deviation = abs(iris_center_x - 0.5) * frame_width
+                return deviation < 25  # Precise threshold in pixels
+            
+            # Fallback to pose-based detection
+            nose = pose_landmarks[self.mp_pose.PoseLandmark.NOSE]
+            left_eye = pose_landmarks[self.mp_pose.PoseLandmark.LEFT_EYE]
+            eye_center_x = (nose.x + left_eye.x) / 2
+            deviation = abs(eye_center_x - 0.5) * frame_width
+            return deviation < 30
+        except Exception as e:
+            logger.error(f"Error in eye contact detection: {e}")
+            return False
 
     def analyze_posture(self, 
                        landmarks: List, 
@@ -94,33 +94,37 @@ class BodyAnalysisService:
         Returns:
             tuple: (posture_description, confidence_score)
         """
-        # Get key points
-        left_shoulder = landmarks[self.mp_pose.PoseLandmark.LEFT_SHOULDER]
-        right_shoulder = landmarks[self.mp_pose.PoseLandmark.RIGHT_SHOULDER]
-        left_hip = landmarks[self.mp_pose.PoseLandmark.LEFT_HIP]
-        right_hip = landmarks[self.mp_pose.PoseLandmark.RIGHT_HIP]
-        left_wrist = landmarks[self.mp_pose.PoseLandmark.LEFT_WRIST]
-        right_wrist = landmarks[self.mp_pose.PoseLandmark.RIGHT_WRIST]
+        try:
+            # Get key points
+            left_shoulder = landmarks[self.mp_pose.PoseLandmark.LEFT_SHOULDER]
+            right_shoulder = landmarks[self.mp_pose.PoseLandmark.RIGHT_SHOULDER]
+            left_hip = landmarks[self.mp_pose.PoseLandmark.LEFT_HIP]
+            right_hip = landmarks[self.mp_pose.PoseLandmark.RIGHT_HIP]
+            left_wrist = landmarks[self.mp_pose.PoseLandmark.LEFT_WRIST]
+            right_wrist = landmarks[self.mp_pose.PoseLandmark.RIGHT_WRIST]
 
-        # Calculate alignment metrics
-        shoulder_slope = self._calculate_slope(left_shoulder, right_shoulder)
-        hip_slope = self._calculate_slope(left_hip, right_hip)
+            # Calculate alignment metrics
+            shoulder_slope = self._calculate_slope(left_shoulder, right_shoulder)
+            hip_slope = self._calculate_slope(left_hip, right_hip)
 
-        # Determine base posture
-        posture, confidence = self._classify_base_posture(shoulder_slope, hip_slope)
-        
-        # Check for arm crossing or closed body language
-        posture = self._check_arm_behavior(
-            posture, 
-            left_wrist, 
-            right_wrist, 
-            left_shoulder, 
-            right_shoulder, 
-            frame_width
-        )
-        
-        return posture, confidence
-    
+            # Determine base posture
+            posture, confidence = self._classify_base_posture(shoulder_slope, hip_slope)
+            
+            # Check for arm crossing or closed body language
+            posture = self._check_arm_behavior(
+                posture, 
+                left_wrist, 
+                right_wrist, 
+                left_shoulder, 
+                right_shoulder, 
+                frame_width
+            )
+            
+            return posture, confidence
+        except Exception as e:
+            logger.error(f"Error in posture analysis: {e}")
+            return "Error in posture analysis", 0.0
+
     def _calculate_slope(self, point1, point2) -> float:
         """Calculate slope between two points."""
         return abs((point1.y - point2.y) / (point1.x - point2.x + 1e-6))
@@ -164,68 +168,72 @@ class BodyAnalysisService:
         Returns:
             tuple: (csv_path, summary, feedback)
         """
-        cap = cv2.VideoCapture(video_path)
-        posture_data = []
-        frame_count = 0
-        
-        if save_frames and frames_output_folder:
-            os.makedirs(frames_output_folder, exist_ok=True)
-        
-        while cap.isOpened():
-            ret, frame = cap.read()
-            if not ret:
-                break
-                
-            frame_count += 1
+        try:
+            cap = cv2.VideoCapture(video_path)
+            posture_data = []
+            frame_count = 0
             
-            # Process every 5th frame for efficiency
-            if frame_count % 5 != 0:
-                continue
-
-            # Process frame
-            rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            pose_results = self.pose.process(rgb_frame)
-            face_results = self.face_mesh.process(rgb_frame)
-
-            if pose_results.pose_landmarks:
-                frame_height, frame_width = frame.shape[:2]
+            if save_frames and frames_output_folder:
+                os.makedirs(frames_output_folder, exist_ok=True)
+            
+            while cap.isOpened():
+                ret, frame = cap.read()
+                if not ret:
+                    break
+                    
+                frame_count += 1
                 
-                # Analyze features
-                eye_contact = self.check_eye_contact(
-                    pose_results.pose_landmarks.landmark, 
-                    face_results.multi_face_landmarks[0] if face_results.multi_face_landmarks else None,
-                    frame_width
-                )
-                posture, confidence = self.analyze_posture(
-                    pose_results.pose_landmarks.landmark, 
-                    frame_width, 
-                    frame_height
-                )
-                
-                # Store metrics
-                timestamp = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
-                posture_data.append({
-                    "frame": frame_count,
-                    "timestamp": round(timestamp, 2),
-                    "eye_contact": eye_contact,
-                    "posture": posture,
-                    "posture_confidence": round(confidence, 2),
-                    "body_language_score": round(confidence * (1 if eye_contact else 0.8), 2)
-                })
+                # Process every 5th frame for efficiency
+                if frame_count % 5 != 0:
+                    continue
 
-                # Save annotated frame if requested
-                if save_frames and frames_output_folder:
-                    self._draw_analysis_frame(frame, pose_results, face_results, posture, eye_contact)
-                    frame_path = os.path.join(frames_output_folder, f"frame_{frame_count}.jpg")
-                    cv2.imwrite(frame_path, frame)
+                # Process frame
+                rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                pose_results = self.pose.process(rgb_frame)
+                face_results = self.face_mesh.process(rgb_frame)
 
-        # Generate output
-        csv_path = self._save_analysis_results(posture_data)
-        summary = self._generate_summary(posture_data)
-        feedback = self._generate_feedback(csv_path)
-        
-        cap.release()
-        return csv_path, summary, feedback
+                if pose_results.pose_landmarks:
+                    frame_height, frame_width = frame.shape[:2]
+                    
+                    # Analyze features
+                    eye_contact = self.check_eye_contact(
+                        pose_results.pose_landmarks.landmark, 
+                        face_results.multi_face_landmarks[0] if face_results.multi_face_landmarks else None,
+                        frame_width
+                    )
+                    posture, confidence = self.analyze_posture(
+                        pose_results.pose_landmarks.landmark, 
+                        frame_width, 
+                        frame_height
+                    )
+                    
+                    # Store metrics
+                    timestamp = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
+                    posture_data.append({
+                        "frame": frame_count,
+                        "timestamp": round(timestamp, 2),
+                        "eye_contact": eye_contact,
+                        "posture": posture,
+                        "posture_confidence": round(confidence, 2),
+                        "body_language_score": round(confidence * (1 if eye_contact else 0.8), 2)
+                    })
+
+                    # Save annotated frame if requested
+                    if save_frames and frames_output_folder:
+                        self._draw_analysis_frame(frame, pose_results, face_results, posture, eye_contact)
+                        frame_path = os.path.join(frames_output_folder, f"frame_{frame_count}.jpg")
+                        cv2.imwrite(frame_path, frame)
+
+            # Generate output
+            csv_path = self._save_analysis_results(posture_data)
+            summary = self._generate_summary(posture_data)
+            feedback = self._generate_feedback(csv_path)
+            
+            cap.release()
+            return csv_path, summary, feedback
+        except Exception as e:
+            logger.error(f"Error processing video: {e}")
+            return "", {}, "Error processing video."
 
     def _draw_analysis_frame(self, 
                            frame: np.ndarray, 
@@ -269,7 +277,7 @@ class BodyAnalysisService:
         return output_path
 
     def _generate_summary(self, posture_data: List[Dict]) -> Dict:
-        """Generate interview performance statistics."""
+        """Generate interview performance statistics."""    
         df = pd.DataFrame(posture_data)
         
         return {
@@ -280,18 +288,10 @@ class BodyAnalysisService:
             "body_language_score": round(df["body_language_score"].mean() * 100, 1)
         }
 
-    
     def _generate_feedback(self, csv_path: str) -> str:
-        """
-        Generate behavioral feedback from analysis data.
-        
-        Args:
-            csv_path: Path to the analysis CSV file
-            
-        Returns:
-            str: Generated feedback text
-        """
+        """Generate behavioral feedback from analysis data."""  
         try:
+            # Load the CSV data
             df = pd.read_csv(csv_path)
             
             # Calculate metrics
@@ -306,23 +306,62 @@ class BodyAnalysisService:
             - Eye Contact: {metrics['eye_contact']:.1f}% of the time
             - Posture Score: {metrics['posture_score']:.1f}/100
             - Overall Body Language Score: {metrics['body_score']:.1f}/100
-            
-            Provide professional feedback in this format:
-            1. Start with a positive observation
-            2. Mention one area for improvement
-            3. Give one practical tip
-            Keep it under 3 sentences."""
-            
-            # Get feedback from Clarifai using new model URL and PAT
-            model_url = "https://clarifai.com/qwen/qwen-VL/models/Qwen2_5-VL-7B-Instruct"
 
-            model = Model(
-                url=model_url,
-                pat=os.getenv("CLARIFAI_PAT")
-            )
-            prediction = model.predict_by_bytes(prompt.encode(), input_type="text")
-            return prediction.outputs[0].data.text.raw
+            Provide professional feedback in the following format:
+            1. Start with a positive observation, highlighting the candidate’s strong body language trait (e.g., eye contact, posture, or overall presence).
+            2. Mention one specific area where improvement is needed, focusing on a potential body language issue (e.g., crossing arms, slouching, avoiding eye contact).
+            3. Offer one practical, actionable tip to improve body language for future interviews.
+
+            Ensure that the feedback is brief, direct, and constructive, keeping it under 3 sentences.
+
+            Keep your tone professional and motivational to help the candidate feel encouraged and focused on improvement."""
+
+            # OpenRouter API URL and your API Key
+            openrouter_api_url = "https://api.openrouter.com/v1/chat/completions"
+            openrouter_api_key = os.getenv("OPENROUTER_API_KEY")  # Set your OpenRouter API key as an environment variable
+
+            if not openrouter_api_key:
+                raise ValueError("OPENROUTER_API_KEY environment variable is not set.")
             
+            # Prepare headers for the API request
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {openrouter_api_key}"
+            }
+
+            # Prepare the data for the request
+            data = {
+                "model": "meta-llama/llama-4-maverick:free",  # You can replace it with another model if needed
+                "messages": [{"role": "system", "content": "You are a helpful assistant."},
+                             {"role": "user", "content": prompt}],
+                "max_tokens": 150,
+                "temperature": 0.7
+            }
+
+            # Step 2: OpenRouter API call
+            url = "https://openrouter.ai/api/v1/chat/completions"
+            headers = {
+                "Authorization": f"Bearer {openrouter_api_key}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "your-app-name-or-domain",  # Optional but recommended for OpenRouter analytics
+            }
+            payload = {
+                "model": "meta-llama/llama-4-maverick:free",  # or "anthropic/claude-3-opus-20240229"
+                "messages": [
+                    {"role": "user", "content": prompt}
+                ],
+                "temperature": 0.7
+            }
+
+            response = requests.post(url, headers=headers, json=payload)
+            response.raise_for_status()
+            result = response.json()["choices"][0]["message"]["content"]
+
+            print(result)
+            return {"feedback": result}
+
         except Exception as e:
+            # Log the error and return a fallback message
             logger.error(f"Feedback generation failed: {str(e)}")
             return "Behavioral feedback could not be generated at this time."
+
