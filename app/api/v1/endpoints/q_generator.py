@@ -32,7 +32,7 @@ def generate_questions(data: InputData):
     }
 
     body = {
-        "model": "llama3-8b-8192",  # or "mixtral-8x7b-32768"
+        "model": "mixtral-8x7b-32768",  # or "mixtral-8x7b-32768"
         "messages": [
             {"role": "system", "content": "You are an expert career assistant."},
             {"role": "user", "content": prompt}
