@@ -8,9 +8,7 @@ __pycache__/
 .venv/
 env/
 venv/
-venv/
-new_venv/
-new_env
+
 
 # Ignore FastAPI server logs
 *.log
