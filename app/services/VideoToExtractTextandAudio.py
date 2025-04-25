@@ -3,7 +3,7 @@
 from moviepy import VideoFileClip
 import speech_recognition as sr
 from pydub import AudioSegment
-
+import librosa
 import os
 
 def convert_video_to_audio(video_path: str, audio_path: str):
@@ -63,5 +63,6 @@ def extract_text_from_audio(audio_path: str):
     
     except Exception as e:
         raise Exception(f"Error during speech recognition: {str(e)}")
+
 
 
