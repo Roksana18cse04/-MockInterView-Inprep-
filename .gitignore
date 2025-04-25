@@ -44,3 +44,5 @@ pytest_cache/
 build/
 dist/
 *.egg-info/
+
+data/
