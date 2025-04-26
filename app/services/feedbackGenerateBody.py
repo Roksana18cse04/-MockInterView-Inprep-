@@ -156,7 +156,7 @@ class BodyAnalysisService:
     def process_video(self, 
                      video_path: str, 
                      save_frames: bool = False, 
-                     frames_output_folder: Optional[str] = None) -> Tuple[str, Dict, str]:
+                     frames_output_folder: Optional[str] = None) -> Tuple[str, Dict, Dict]:  # Fixed return type
         """
         Process video for mock interview analysis.
         
@@ -192,13 +192,17 @@ class BodyAnalysisService:
                 pose_results = self.pose.process(rgb_frame)
                 face_results = self.face_mesh.process(rgb_frame)
 
+                # Fixed check for pose landmarks
                 if pose_results.pose_landmarks:
                     frame_height, frame_width = frame.shape[:2]
+                    
+                    # Fixed check for face landmarks
+                    face_landmark = face_results.multi_face_landmarks[0] if face_results.multi_face_landmarks else None
                     
                     # Analyze features
                     eye_contact = self.check_eye_contact(
                         pose_results.pose_landmarks.landmark, 
-                        face_results.multi_face_landmarks[0] if face_results.multi_face_landmarks else None,
+                        face_landmark,
                         frame_width
                     )
                     posture, confidence = self.analyze_posture(
@@ -233,7 +237,7 @@ class BodyAnalysisService:
             return csv_path, summary, feedback
         except Exception as e:
             logger.error(f"Error processing video: {e}")
-            return "", {}, "Error processing video."
+            return "", {}, {"feedback": "Error processing video."}  # Fixed return value structure
 
     def _draw_analysis_frame(self, 
                            frame: np.ndarray, 
@@ -277,7 +281,17 @@ class BodyAnalysisService:
         return output_path
 
     def _generate_summary(self, posture_data: List[Dict]) -> Dict:
-        """Generate interview performance statistics."""    
+        """Generate interview performance statistics."""
+        # Handle empty data case
+        if not posture_data:
+            return {
+                "total_frames_analyzed": 0,
+                "eye_contact_percentage": 0.0,
+                "posture_breakdown": {},
+                "average_confidence": 0.0,
+                "body_language_score": 0.0
+            }
+            
         df = pd.DataFrame(posture_data)
         
         return {
@@ -288,7 +302,7 @@ class BodyAnalysisService:
             "body_language_score": round(df["body_language_score"].mean() * 100, 1)
         }
 
-    def _generate_feedback(self, csv_path: str) -> str:
+    def _generate_feedback(self, csv_path: str) -> Dict:  # Fixed return type
         """Generate behavioral feedback from analysis data."""  
         try:
             # Load the CSV data
@@ -298,8 +312,12 @@ class BodyAnalysisService:
             metrics = {
                 'eye_contact': df['eye_contact'].mean() * 100,
                 'posture_score': df['posture_confidence'].mean() * 100,
-                'body_score': df['body_language_score'].mean()
+                'body_score': df['body_language_score'].mean() * 100
             }
+            total_score = (metrics['eye_contact'] * 0.40 + 
+                          metrics['posture_score'] * 0.30 + 
+                          metrics['body_score'] * 0.30)
+
             
             # Generate feedback prompt
             prompt = f"""Analyze this interview body language data:
@@ -308,7 +326,7 @@ class BodyAnalysisService:
             - Overall Body Language Score: {metrics['body_score']:.1f}/100
 
             Provide professional feedback in the following format:
-            1. Start with a positive observation, highlighting the candidate’s strong body language trait (e.g., eye contact, posture, or overall presence).
+            1. Start with a positive observation, highlighting the candidate's strong body language trait (e.g., eye contact, posture, or overall presence).
             2. Mention one specific area where improvement is needed, focusing on a potential body language issue (e.g., crossing arms, slouching, avoiding eye contact).
             3. Offer one practical, actionable tip to improve body language for future interviews.
 
@@ -317,7 +335,6 @@ class BodyAnalysisService:
             Keep your tone professional and motivational to help the candidate feel encouraged and focused on improvement."""
 
             # OpenRouter API URL and your API Key
-            openrouter_api_url = "https://api.openrouter.com/v1/chat/completions"
             openrouter_api_key = os.getenv("OPENROUTER_API_KEY")  # Set your OpenRouter API key as an environment variable
 
             if not openrouter_api_key:
@@ -325,43 +342,41 @@ class BodyAnalysisService:
             
             # Prepare headers for the API request
             headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {openrouter_api_key}"
-            }
-
-            # Prepare the data for the request
-            data = {
-                "model": "meta-llama/llama-4-maverick:free",  # You can replace it with another model if needed
-                "messages": [{"role": "system", "content": "You are a helpful assistant."},
-                             {"role": "user", "content": prompt}],
-                "max_tokens": 150,
-                "temperature": 0.7
-            }
-
-            # Step 2: OpenRouter API call
-            url = "https://openrouter.ai/api/v1/chat/completions"
-            headers = {
                 "Authorization": f"Bearer {openrouter_api_key}",
                 "Content-Type": "application/json",
                 "HTTP-Referer": "your-app-name-or-domain",  # Optional but recommended for OpenRouter analytics
             }
+
+            # Prepare the data for the request
             payload = {
-                "model": "meta-llama/llama-4-maverick:free",  # or "anthropic/claude-3-opus-20240229"
+                "model": "meta-llama/llama-3.3-70b-instruct", # oranthropic/claude-3-opus-20240229"
                 "messages": [
                     {"role": "user", "content": prompt}
                 ],
                 "temperature": 0.7
             }
 
+            # Make the API call
+            url = "https://openrouter.ai/api/v1/chat/completions"
             response = requests.post(url, headers=headers, json=payload)
             response.raise_for_status()
-            result = response.json()["choices"][0]["message"]["content"]
+            response_json = response.json()
+            if "choices" in response_json and len(response_json["choices"]) > 0:
+                result = response_json["choices"][0]["message"]["content"]
+                print(result)
+            else:
+                logger.error(f"Unexpected API response format: {response_json}")
+                result = "Behavioral feedback could not be generated due to unexpected API response."
 
-            print(result)
-            return {"feedback": result}
+            return {
+                "total_score": total_score,
+                "feedback": result
+            }
 
         except Exception as e:
             # Log the error and return a fallback message
             logger.error(f"Feedback generation failed: {str(e)}")
-            return "Behavioral feedback could not be generated at this time."
-
+            return {
+                "total_score": 0.0,
+                "feedback": "Behavioral feedback could not be generated at this time."
+            }

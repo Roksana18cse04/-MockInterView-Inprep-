@@ -13,3 +13,14 @@ class Config:
             "transcript": "First, I would analyze the requirements. Then I would..."
         }
     }
+    
+
+class FeedbackScore(BaseModel):
+    articulation_score: int  # e.g., 1 to 100
+    behavioral_score: int  # e.g., 1 to 100
+    problem_solving_score: int  # e.g., 1 to 100
+
+class FeedbackData(BaseModel):
+    articulation_feedback: str
+    behavioral_feedback: str
+    problem_solving_feedback: str

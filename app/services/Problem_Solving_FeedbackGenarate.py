@@ -19,7 +19,8 @@ def problem_solving_Feedback(data: InputData):
 
     Transcript: {data.transcript}
 
-    Please write a short paragraph of feedback evaluating the user's problem solving. Focus on structure, logic, completeness, and clarity. Be friendly and constructive.
+    Please write a short paragraph of feedback evaluating the user's problem solving. Focus on structure, logic, completeness, and clarity. 
+    Provide an overall accuracy score out of 100 based on these criteria, and return the percentage score as well. Be friendly and constructive.
     """
 
     # Step 2: OpenRouter API call
@@ -30,7 +31,7 @@ def problem_solving_Feedback(data: InputData):
         "HTTP-Referer": "your-app-name-or-domain",  # Optional but recommended for OpenRouter analytics
     }
     payload = {
-        "model": "meta-llama/llama-4-maverick:free",  # or "anthropic/claude-3-opus-20240229"
+        "model": "meta-llama/llama-3.3-70b-instruct",  # or "anthropic/claude-3-opus-20240229"
         "messages": [
             {"role": "user", "content": prompt}
         ],
@@ -40,6 +41,19 @@ def problem_solving_Feedback(data: InputData):
     response = requests.post(url, headers=headers, json=payload)
     response.raise_for_status()
     result = response.json()["choices"][0]["message"]["content"]
-
-    print(result)
-    return {"feedback": result}
+    accuracy_score = None
+    if "score" in result:
+        # Search for percentage within the response text
+        print(".....................score")
+        words = result.split()
+        for word in words:
+            if word.endswith("%"):
+                try:
+                    accuracy_score = float(word.strip('%'))
+                    break
+                except ValueError:
+                    accuracy_score = None
+    return {
+        "feedback": result,
+        "accuracy_percentage": accuracy_score if accuracy_score else "Not available"
+    }
