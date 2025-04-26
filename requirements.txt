@@ -145,3 +145,7 @@ Werkzeug
 wheel
 wrapt
 yarl
+python-multipart 
+PyPDF2
+pdfplumber 
+spacy
