@@ -3,8 +3,8 @@ from fastapi.responses import FileResponse
 import os
 import uuid
 from app.services.feedbackGenerateBody import BodyAnalysisService
-from app.services.VideoToExtractTextandAudio import convert_video_to_audio
-from app.services.FeedbackGenerateArticulation import extract_text_from_audio,generate_articulation_feedback,analyze_audio_metrics
+from app.services.VideoToExtractTextandAudio import convert_video_to_audio,extract_text_from_audio
+from app.services.FeedbackGenerateArticulation import generate_articulation_feedback,analyze_audio_metrics
 from app.services.Problem_Solving_FeedbackGenarate import problem_solving_Feedback
 from app.services.frameCreate import create_frames
 from app.core.config import config
@@ -70,14 +70,19 @@ async def process_video(Question:str,file: UploadFile = File(...)):
         os.remove(temp_video_path)
 
         # Return the transcribed text, analysis result, and audio file name for download
+        if "rate limit" in body_feedback.get("feedback", "").lower() or "could not be generated" in body_feedback.get("feedback", "").lower():
+            raise HTTPException(status_code=429, detail="Rate limit exceeded for feedback generation API. Please try again later.")
+        
         return {
             "audio_filename": temp_audio_filename,
             "transcribed_text": extracted_text,
             "articulation_feedback": feedback,  # Include articulation feedback here
             "analysis_csv": csv_path,
             "summary": summary,
-            "body_feedback": body_feedback,
+            "body_feedback": body_feedback["feedback"],
+            "bodyScore": body_feedback["total_score"],
             "problem_solving_feedback": solving_feedback["feedback"],
+            "problemsolving_Accuracy":solving_feedback["accuracy_percentage"],
             "annotated_frames_folder": annotated_frames_folder
         }
     
