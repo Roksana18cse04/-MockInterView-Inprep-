@@ -3,9 +3,6 @@ import os
 class Config:
     PROJECT_NAME = "Video to Audio Converter"
     VERSION = "1.0"
-
-    UPLOAD_FOLDER = "uploads"
-    OUTPUT_FOLDER = "output"
     ALLOWED_EXTENSIONS = {'mp4', 'avi', 'mov', 'mkv'}
     MAX_CONTENT_LENGTH = 100 * 1024 * 1024  # Max file size in bytes (100MB)
 
@@ -13,6 +10,7 @@ class Config:
     FRAMES_FOLDER = "data/frames"
     BODY_ANALYSIS_FOLDER = "data/bodyanalysis"
     CSV_PATH = "data/bodyanalysis"
+    FEEDBACK_BEHAVIORAL_PATH = "data/feedbackBehavioral"
 
     TEMP_VIDEO_PATH = "data/video"
     TEMP_AUDIO_PATH = "data/audio"

@@ -34,7 +34,7 @@ def problem_solving_endpoint(data: InputData):
         "HTTP-Referer": "your-app-name-or-domain",  # Optional but recommended for OpenRouter analytics
     }
     payload = {
-        "model": "meta-llama/llama-3.1-8b-instruct",  # or "anthropic/claude-3-opus-20240229"
+        "model": "meta-llama/llama-4-maverick:free",  # or "anthropic/claude-3-opus-20240229"
         "messages": [
             {"role": "user", "content": prompt}
         ],
