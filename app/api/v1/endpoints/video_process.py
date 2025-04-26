@@ -5,14 +5,16 @@ import uuid
 from app.services.feedbackGenerateBody import BodyAnalysisService
 from app.services.VideoToExtractTextandAudio import convert_video_to_audio
 from app.services.FeedbackGenerateArticulation import extract_text_from_audio,generate_articulation_feedback,analyze_audio_metrics
-
+from app.services.Problem_Solving_FeedbackGenarate import problem_solving_Feedback
 from app.services.frameCreate import create_frames
 from app.core.config import config
+from app.models.request import InputData
+
 
 router = APIRouter()
 
 @router.post("/process-video/")
-async def process_video(file: UploadFile = File(...)):
+async def process_video(Question:str,file: UploadFile = File(...)):
     try:
         # Temporary paths based on config
         temp_video_path = os.path.join(config.TEMP_VIDEO_PATH, file.filename)
@@ -62,7 +64,8 @@ async def process_video(file: UploadFile = File(...)):
             save_frames=True,
             frames_output_folder=annotated_frames_folder
         )
-
+        input_data = InputData(question=Question, transcript=extracted_text)
+        solving_feedback = problem_solving_Feedback(input_data)
         # Clean up the temporary video file after conversion
         os.remove(temp_video_path)
 
@@ -74,6 +77,7 @@ async def process_video(file: UploadFile = File(...)):
             "analysis_csv": csv_path,
             "summary": summary,
             "body_feedback": body_feedback,
+            "problem_solving_feedback": solving_feedback["feedback"],
             "annotated_frames_folder": annotated_frames_folder
         }
     
