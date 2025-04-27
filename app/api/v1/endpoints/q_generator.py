@@ -11,11 +11,12 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 class InputData(BaseModel):
     topic: str
+    num: int
 
 @router.post("/generate-questions")
 def generate_questions(data: InputData):
     prompt = f"""
-    Generate 5 interview questions based on the topic: "{data.topic}".
+    Generate "{data.num}" interview questions based on the topic: "{data.topic}".
     Include a mix of technical, analytical, and situational questions.
     Just list the questions without any explanations or descriptions.
     Format:
