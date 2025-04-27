@@ -1,10 +1,6 @@
 # app/main.py
 from fastapi import FastAPI
 from app.core.config import config  # Import configuration settings
-import os
-from dotenv import load_dotenv
-
-load_dotenv()  # Load environment variables from .env file
 
 from app.api.v1.endpoints.video_process import router as video_router
 from app.api.v1.endpoints.q_generator import router as q_generator_router

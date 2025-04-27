@@ -349,7 +349,7 @@ class BodyAnalysisService:
 
             # Prepare the data for the request
             payload = {
-                "model": "meta-llama/llama-3.3-70b-instruct", # oranthropic/claude-3-opus-20240229"
+                "model": "openai/gpt-3.5-turbo", # oranthropic/claude-3-opus-20240229"
                 "messages": [
                     {"role": "user", "content": prompt}
                 ],
@@ -369,14 +369,15 @@ class BodyAnalysisService:
                 result = "Behavioral feedback could not be generated due to unexpected API response."
 
             return {
-                "total_score": total_score,
-                "feedback": result
+                "feedback": result, 
+                # "score": total_score
+                
             }
 
         except Exception as e:
             # Log the error and return a fallback message
             logger.error(f"Feedback generation failed: {str(e)}")
             return {
-                "total_score": 0.0,
-                "feedback": "Behavioral feedback could not be generated at this time."
+                "feedback": "Behavioral feedback could not be generated at this time.",
+                "score": 0.0,
             }

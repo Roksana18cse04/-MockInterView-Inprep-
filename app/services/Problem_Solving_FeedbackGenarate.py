@@ -3,14 +3,17 @@ from pydantic import BaseModel
 import requests
 import os
 from dotenv import load_dotenv
-from app.models.request import InputData 
 
 router = APIRouter()
-load_dotenv()
+load_dotenv(override=True)
 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
-def problem_solving_Feedback(data: InputData):
+class InputData(BaseModel):
+    question: str
+    transcript: str
+
+def problem_solving_feedback(data: InputData):
     # Step 1: Build prompt
     prompt = f"""
     You are an AI interviewer. Your job is to evaluate the candidate's problem-solving ability.
@@ -28,10 +31,10 @@ def problem_solving_Feedback(data: InputData):
     headers = {
         "Authorization": f"Bearer {OPENROUTER_API_KEY}",
         "Content-Type": "application/json",
-        "HTTP-Referer": "your-app-name-or-domain",  # Optional but recommended for OpenRouter analytics
+        "Referer": "https://your-domain.com"  # if you have a real domain, or just a placeholder
     }
     payload = {
-        "model": "meta-llama/llama-3.3-70b-instruct",  # or "anthropic/claude-3-opus-20240229"
+        "model": "openai/gpt-3.5-turbo",  # or "anthropic/claude-3-opus-20240229"
         "messages": [
             {"role": "user", "content": prompt}
         ],
@@ -42,9 +45,8 @@ def problem_solving_Feedback(data: InputData):
     response.raise_for_status()
     result = response.json()["choices"][0]["message"]["content"]
     accuracy_score = None
-    if "score" in result:
+    if "Score" in result:
         # Search for percentage within the response text
-        print(".....................score")
         words = result.split()
         for word in words:
             if word.endswith("%"):
@@ -55,5 +57,5 @@ def problem_solving_Feedback(data: InputData):
                     accuracy_score = None
     return {
         "feedback": result,
-        "accuracy_percentage": accuracy_score if accuracy_score else "Not available"
+        "score": accuracy_score if accuracy_score else "Not available"
     }

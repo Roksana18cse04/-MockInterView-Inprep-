@@ -3,8 +3,11 @@ import os
 import requests
 import librosa
 import uuid
+from dotenv import load_dotenv
 # from pydub import AudioSegment
 # import speech_recognition as sr
+
+load_dotenv(override=True) 
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -58,7 +61,7 @@ def analyze_audio_metrics(audio_file_path: str) -> dict:
             "total_score": 0.0
         }
 
-# def extract_text_from_audio(audio_path: str) -> str:
+#   udio(audio_path: str) -> str:
 #     """Extract text from audio using speech recognition.
     
 #     Args:
@@ -129,8 +132,6 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             Feedback Generation:
             Provide positive feedback on the strengths of the speaker’s tone and vocal clarity.
             Identify any drawbacks in the tone and suggest areas for improvement (e.g., pacing, pitch variation, pauses).
-            Scoring:
-            Based on the tone and clarity, assign a score for vocal effectiveness on a scale of 1 to 100, where 100 is the best and 1 is the worst.
 
             Make sure to focus on actionable feedback that can help the speaker improve their delivery.
             Make the feedback concise, professional, and constructive, under 3 sentences.
@@ -144,7 +145,7 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             "HTTP-Referer": "your-app-name-or-domain",  # Optional but recommended for OpenRouter analytics
         }
         payload = {
-            "model": "meta-llama/llama-3.3-70b-instruct",  # or "anthropic/claude-3-opus-20240229"
+            "model": "openai/gpt-3.5-turbo",  # or "anthropic/claude-3-opus-20240229"
             "messages": [
                 {"role": "user", "content": prompt}
             ],
@@ -164,8 +165,8 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             result = "Behavioral feedback could not be generated due to unexpected API response."
 
         return {
-            "total_Score": total_score,
             "feedback": result
+            
         }
     except Exception as e:
         # Log the error and return a fallback message

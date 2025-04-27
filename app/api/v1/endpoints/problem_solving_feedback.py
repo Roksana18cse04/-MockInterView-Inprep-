@@ -5,7 +5,7 @@ import os
 from dotenv import load_dotenv
 
 router = APIRouter()
-load_dotenv()
+load_dotenv(override=True)
 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
@@ -25,7 +25,6 @@ def problem_solving_endpoint(data: InputData):
 
     Please write a short paragraph of feedback evaluating the user's problem solving. Focus on structure, logic, completeness, and clarity. Be friendly and constructive.
     """
-
     # Step 2: OpenRouter API call
     url = "https://openrouter.ai/api/v1/chat/completions"
     headers = {
@@ -34,7 +33,7 @@ def problem_solving_endpoint(data: InputData):
         "HTTP-Referer": "your-app-name-or-domain",  # Optional but recommended for OpenRouter analytics
     }
     payload = {
-        "model": "meta-llama/llama-3.3-70b-instruct",  # or "anthropic/claude-3-opus-20240229"
+        "model": 'openai/gpt-3.5-turbo', 
         "messages": [
             {"role": "user", "content": prompt}
         ],

@@ -149,3 +149,4 @@ python-multipart
 PyPDF2
 pdfplumber 
 spacy
+faster-whisper
