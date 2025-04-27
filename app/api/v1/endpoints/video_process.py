@@ -30,7 +30,7 @@ async def process_video(Question:str,file: UploadFile = File(...)):
             f.write(await file.read())
 
         # Check if the uploaded file is a valid video
-        if not temp_video_path.lower().endswith(('.mp4', '.mov', '.avi', '.mkv')):
+        if not temp_video_path.lower().endswith(('.mp4', '.mov', '.avi', '.mkv', '.wmv')):
             raise ValueError("The uploaded file is not a valid video file.")
 
         # Convert the video to audio
