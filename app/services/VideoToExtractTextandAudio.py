@@ -31,6 +31,7 @@ def convert_video_to_audio(video_path: str, audio_path: str):
         raise Exception(f"Error during conversion: {str(e)}")
 
 
+# convert audio to text function
 def extract_text_from_audio(audio_path: str):
     import logging
     recognizer = sr.Recognizer()
@@ -63,6 +64,8 @@ def extract_text_from_audio(audio_path: str):
     
     except Exception as e:
         raise Exception(f"Error during speech recognition: {str(e)}")
+
+
 
 
 
