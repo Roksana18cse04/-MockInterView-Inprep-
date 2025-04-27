@@ -20,7 +20,7 @@ app.include_router(video_router, prefix="/api/v1/video_process", tags=["video-pr
 app.include_router(q_generator_router, prefix="/api/v1/q_generator", tags=["question-generator"])
 
 # Problem Solving Feedback
-app.include_router(problem_solving_feedback_router)
+app.include_router(problem_solving_feedback_router, prefix="/api/v1/problem-solving-feedback-generator", tags=['problem-solving-feedback'])
 
 @app.get("/")
 def read_root():
