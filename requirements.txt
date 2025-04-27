@@ -91,7 +91,6 @@ proto-plus
 protobuf
 pyasn1
 pyasn1_modules
-PyAudio
 pycparser
 pydantic
 pydantic-settings
