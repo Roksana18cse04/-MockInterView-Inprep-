@@ -27,7 +27,3 @@ def convert_video_to_audio(video_path: str, audio_path: str):
         raise Exception(f"Error during conversion: {str(e)}")
 
 
-
-
-
-
