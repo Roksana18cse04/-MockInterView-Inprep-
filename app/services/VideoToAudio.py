@@ -2,7 +2,6 @@
 
 from moviepy import VideoFileClip
 
-
 def convert_video_to_audio(video_path: str, audio_path: str):
     try:
         # Load the video file
@@ -26,10 +25,5 @@ def convert_video_to_audio(video_path: str, audio_path: str):
 
     except Exception as e:
         raise Exception(f"Error during conversion: {str(e)}")
-
-
-
-
-
 
 

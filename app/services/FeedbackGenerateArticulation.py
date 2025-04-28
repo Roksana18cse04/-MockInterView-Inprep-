@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True) 
 
+
 # Set up logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -61,46 +62,6 @@ def analyze_audio_metrics(audio_file_path: str) -> dict:
             "total_score": 0.0
         }
 
-#   udio(audio_path: str) -> str:
-#     """Extract text from audio using speech recognition.
-    
-#     Args:
-#         audio_path (str): Path to the audio file
-        
-#     Returns:
-#         str: Recognized text from the audio
-#     """
-#     recognizer = sr.Recognizer()
-    
-#     try:
-#         # Convert MP3 to WAV format using pydub
-#         wav_audio_path = audio_path.replace('.mp3', '.wav')
-#         audio = AudioSegment.from_mp3(audio_path)
-#         audio.export(wav_audio_path, format='wav')
-
-#         # Log audio file info
-#         logging.info(f"Audio converted to WAV at {wav_audio_path}, duration: {len(audio)} ms")
-
-#         # Load the WAV file into speech recognition
-#         with sr.AudioFile(wav_audio_path) as source:
-#             audio_data = recognizer.record(source)
-        
-#         # Perform speech recognition to extract text
-#         try:
-#             text = recognizer.recognize_google(audio_data, language="eng")
-#         except sr.RequestError as e:
-#             raise Exception(f"Google Speech Recognition API request failed: {str(e)}")
-#         except sr.UnknownValueError:
-#             raise Exception("Google Speech Recognition could not understand audio")
-
-#         # Clean up the temporary WAV file after processing
-#         os.remove(wav_audio_path)
-
-#         return text
-    
-#     except Exception as e:
-#         raise Exception(f"Error during speech recognition: {str(e)}")
-
 def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
     """Generate feedback on speaker's articulation based on text and audio metrics.
     
@@ -114,6 +75,8 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
     try:
         # OpenRouter API URL and your API Key
         openrouter_api_key = os.getenv("OPENROUTER_API_KEY")  # Set your OpenRouter API key as an environment variable
+
+
         total_score = audio_metrics["total_score"] 
         # Create the prompt for the feedback generation
         prompt = f"""
@@ -132,6 +95,8 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             Feedback Generation:
             Provide positive feedback on the strengths of the speaker’s tone and vocal clarity.
             Identify any drawbacks in the tone and suggest areas for improvement (e.g., pacing, pitch variation, pauses).
+            Scoring:
+            Based on the tone and clarity, assign a score for vocal effectiveness on a scale of 1 to 100, where 100 is the best and 1 is the worst.
 
             Make sure to focus on actionable feedback that can help the speaker improve their delivery.
             Make the feedback concise, professional, and constructive, under 3 sentences.
@@ -142,7 +107,7 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
         headers = {
             "Authorization": f"Bearer {openrouter_api_key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "your-app-name-or-domain",  # Optional but recommended for OpenRouter analytics
+            "HTTP-Referer": "ai-mock-interview",  # Optional but recommended for OpenRouter analytics
         }
         payload = {
             "model": "openai/gpt-3.5-turbo",  # or "anthropic/claude-3-opus-20240229"
@@ -151,8 +116,7 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             ],
             "temperature": 0.7
         }
-        # Make the API call
-        url = "https://openrouter.ai/api/v1/chat/completions"
+        # Send the request to OpenRouter API
         response = requests.post(url, headers=headers, json=payload)
         response.raise_for_status()
         response_json = response.json()
@@ -165,8 +129,8 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             result = "Behavioral feedback could not be generated due to unexpected API response."
 
         return {
-            "feedback": result
-            
+            "feedback": result,
+            "score": total_score,
         }
     except Exception as e:
         # Log the error and return a fallback message
