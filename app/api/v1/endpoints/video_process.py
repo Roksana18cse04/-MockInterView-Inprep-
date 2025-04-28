@@ -7,10 +7,11 @@ from app.services.VideoToAudio import convert_video_to_audio
 from app.services.FeedbackGenerateArticulation import generate_articulation_feedback,analyze_audio_metrics
 from app.services.convertAudioToText import transcribe_audio_to_text
 from app.services.Problem_Solving_FeedbackGenarate import problem_solving_feedback
-
+from app.services.suggessionScore import calculate_mock_interview_score, generate_overall_feedback
 from app.core.config import config
 from app.models.request import InputData, FeedbackScore, FeedbackData
-from app.services.suggessionScore import calculate_mock_interview_score, generate_overall_feedback
+
+import traceback
 
 router = APIRouter()
 
@@ -103,9 +104,9 @@ async def process_video(file: UploadFile = File(...), question: str = Form(...))
             "Behavioural Cue": body_feedback,
             "Problem Solving": ps_feedback,
              # "annotated_frames_folder": annotated_frames_folder
-             "Inprep Score": score,
-             "what can i do better": overall_feedback,
+            "Inprep Score": score,
+            "what can i do better": overall_feedback,
         }
-    
     except Exception as e:
+        traceback.print_exc()  # 🔥 This will print full error in your terminal
         raise HTTPException(status_code=500, detail=f"Error processing video: {str(e)}")

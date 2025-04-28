@@ -41,7 +41,7 @@ def problem_solving_feedback(data: InputData):
         "temperature": 0.7
     }
 
-    response = requests.post(url, headers=headers, json=payload)
+    response = requests.post(url, headers=headers, json=payload, timeout=10)
     response.raise_for_status()
     result = response.json()["choices"][0]["message"]["content"]
     accuracy_score = None

@@ -10,7 +10,7 @@ router = APIRouter()
 load_dotenv(override=True)
 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-OPENROUTER_API_URL = "https://api.openrouter.ai/api/v1/chat/completions"  # Adjust the URL based on OpenRouter API docs
+OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"  # Adjust the URL based on OpenRouter API docs
 
 # Define OpenRouter API endpoint and your API key
 
@@ -49,7 +49,7 @@ def generate_overall_feedback(data: FeedbackData):
         "temperature": 0.7
     }
 
-    response = requests.post(OPENROUTER_API_URL, headers=headers, json=payload)
+    response = requests.post(OPENROUTER_API_URL, headers=headers, json=payload, timeout=10)
 
     # Parse the response and return the overall feedback
     if response.status_code == 200:
