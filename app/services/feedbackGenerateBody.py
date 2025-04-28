@@ -320,19 +320,15 @@ class BodyAnalysisService:
 
             
             # Generate feedback prompt
-            prompt = f"""Analyze this interview body language data:
+            prompt = f"""
+            You are an AI interviewer. Your job is to evaluate the candidate's body-behavioural cue   Feedback Generate
+            Analyze this interview body language data:
             - Eye Contact: {metrics['eye_contact']:.1f}% of the time
             - Posture Score: {metrics['posture_score']:.1f}/100
             - Overall Body Language Score: {metrics['body_score']:.1f}/100
-
-            Provide professional feedback in the following format:
-            1. Start with a positive observation, highlighting the candidate's strong body language trait (e.g., eye contact, posture, or overall presence).
-            2. Mention one specific area where improvement is needed, focusing on a potential body language issue (e.g., crossing arms, slouching, avoiding eye contact).
-            3. Offer one practical, actionable tip to improve body language for future interviews.
-
-            Ensure that the feedback is brief, direct, and constructive, keeping it under 3 sentences.
-
-            Keep your tone professional and motivational to help the candidate feel encouraged and focused on improvement."""
+            Please write a short paragraph of feedback evaluating the user's body-behavioural. Focus on Eye contact posture score,overall body language score. 
+            Do not mention any numeric score in the feedback.
+            """
 
             # OpenRouter API URL and your API Key
             openrouter_api_key = os.getenv("OPENROUTER_API_KEY")  # Set your OpenRouter API key as an environment variable

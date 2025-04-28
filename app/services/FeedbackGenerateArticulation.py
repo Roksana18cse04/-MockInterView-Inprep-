@@ -80,26 +80,15 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
         total_score = audio_metrics["total_score"] 
         # Create the prompt for the feedback generation
         prompt = f"""
-        You are an AI designed to analyze the tone and vocal clarity of a speaker’s audio. Your task is to assess the following aspects:
+         You are an AI interviewer. Your job is to evaluate the candidate's Articulation Tone Analysis Feedback Generate
         - Text Transcript: "{text}"
             - Audio Analysis Metrics:
                 - Tone: {audio_metrics['tone']} (e.g., confident, neutral, nervous)
                 - Pacing: {audio_metrics['pacing']} (e.g., fast, slow, appropriate)
                 - Clarity: {audio_metrics['clarity']} (e.g., clear, unclear, mumbled)
                 - Volume: {audio_metrics['volume']} (e.g., too soft, too loud, appropriate)
-            Tone:
-            Determine whether the speaker's tone is neutral, confident, enthusiastic, or any other relevant descriptor.
-            Assess if the tone changes throughout the speech (i.e., is it monotone, dynamic, etc.?).
-            Vocal Clarity:
-            Evaluate the clarity of the speaker's articulation. Is the speech easy to understand, or are there any issues with pronunciation, speed, or background noise?
-            Feedback Generation:
-            Provide positive feedback on the strengths of the speaker’s tone and vocal clarity.
-            Identify any drawbacks in the tone and suggest areas for improvement (e.g., pacing, pitch variation, pauses).
-            Scoring:
-            Based on the tone and clarity, assign a score for vocal effectiveness on a scale of 1 to 100, where 100 is the best and 1 is the worst.
-
-            Make sure to focus on actionable feedback that can help the speaker improve their delivery.
-            Make the feedback concise, professional, and constructive, under 3 sentences.
+            Please write a short paragraph of feedback evaluating the user's Ariculation Spoken Tone Analysis. Focus onTone,Pacing,Clarity,Volume. 
+            Do not mention any numeric score in the feedback.
             """
         
         # Step 2: OpenRouter API call
