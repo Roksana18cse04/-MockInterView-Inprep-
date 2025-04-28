@@ -13,6 +13,7 @@ class InputData(BaseModel):
     question: str
     transcript: str
 
+
 def problem_solving_feedback(data: InputData):
     # Step 1: Build prompt
     prompt = f"""
@@ -26,8 +27,7 @@ def problem_solving_feedback(data: InputData):
     Do not mention any numeric score in the feedback.
     At the end, just internally set an overall accuracy score out of 100 in a variable called "score".
     """
-
-
+    
     # Step 2: OpenRouter API call
     url = "https://openrouter.ai/api/v1/chat/completions"
     headers = {
@@ -46,24 +46,20 @@ def problem_solving_feedback(data: InputData):
     response = requests.post(url, headers=headers, json=payload)
     response.raise_for_status()
     result = response.json()["choices"][0]["message"]["content"]
-    accuracy_score = None
-    if "score =" in result:
+    
     # Extract the score value
+    score_value = None
+    if "score =" in result:
         try:
             score_line = next(line for line in result.splitlines() if "score =" in line)
             score_value = int(score_line.split('=')[1].strip())
         except (StopIteration, ValueError, IndexError):
             score_value = None
 
-            # Remove the 'score =' part from the feedback
-            feedback = "\n".join(line for line in result.splitlines() if "score =" not in line).strip()
+    # Remove the 'score =' part from the feedback if it exists
+    feedback = "\n".join(line for line in result.splitlines() if "score =" not in line).strip()
 
-            return {
-                "feedback": feedback,
-                "score": score_value if score_value is not None else "Not available"
-            }
-        else:
-            return {
-                "feedback": result.strip(),
-                "score": "Not available"
-            }
+    return {
+        "feedback": feedback,
+        "score": score_value if score_value is not None else "Not available"
+    }
