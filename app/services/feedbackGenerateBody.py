@@ -358,7 +358,7 @@ class BodyAnalysisService:
 
             # Make the API call
             url = "https://openrouter.ai/api/v1/chat/completions"
-            response = requests.post(url, headers=headers, json=payload)
+            response = requests.post(url, headers=headers, json=payload, timeout=10)
             response.raise_for_status()
             response_json = response.json()
             if "choices" in response_json and len(response_json["choices"]) > 0:
