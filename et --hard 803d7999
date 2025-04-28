@@ -1,0 +1,60 @@
+[33m803d7999[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mvedio_analysis[m[33m, [m[1;31morigin/vedio_analysis[m[33m)[m updated prompt
+[33m8ada1319[m Merge pull request #23 from features/audio
+[33ma2a8f9fb[m[33m ([m[1;31morigin/features/audio[m[33m)[m add dynamic question number
+[33mab72582a[m Merge pull request #22 from Roksana18cse04/features/audio
+[33m26e03c7f[m remove build.sh
+[33mb210a5a6[m Merge pull request #21 from Roksana18cse04/features/audio
+[33m590a922e[m remove pyAudio from requirement
+[33md0bb52c5[m Merge pull request #20 from Roksana18cse04/features/audio
+[33m93af5f39[m add build.sh file
+[33md6f14787[m Merge pull request #19 from features/audio
+[33md54577b3[m modified model
+[33m50a599ac[m Merge pull request #18 from features/audio
+[33m9049f9b4[m add suggestion file
+[33m8d3ee1ba[m Merge pull request #17 from Roksana18cse04/vedio_analysis
+[33m6217fa98[m add
+[33m72600d62[m Update README.md
+[33m475f1b83[m Merge pull request #16 from Roksana18cse04/vedio_analysis
+[33ma60615d8[m add
+[33m486cc208[m Merge pull request #15 from Roksana18cse04/vedio_analysis
+[33m6e6ee82b[m add
+[33m45953c53[m Merge branch 'main' into vedio_analysis
+[33md18b2d24[m Requirements update
+[33m74dc559d[m Merge branch 'main' of https://github.com/Roksana18cse04/MockInterviewResult
+[33md311352a[m Update requirements.txt
+[33m0fe64736[m Merge pull request #13 from Roksana18cse04/vedio_analysis
+[33m0ce7f267[m h
+[33mab79409b[m git
+[33ma1e5a4c0[m Ariculation and Bheveriuol analysis
+[33m3f93a593[m Merge pull request #12 from Roksana18cse04/vedio_analysis
+[33m92f26bd7[m Merge branch 'main' into vedio_analysis
+[33m9f69a679[m Body Language Analysis
+[33m5735b895[m Merge pull request #11 from Roksana18cse04/vedio_analysis
+[33m86e27aa5[m add readme
+[33m564e5c42[m Merge pull request #10 from Roksana18cse04/vedio_analysis
+[33m8b59d217[m nw
+[33m7c12f86c[m Merge branch 'main' of https://github.com/Roksana18cse04/MockInterviewResult
+[33mbb02014f[m Update requirements.txt
+[33m4037af76[m Merge pull request #9 from Roksana18cse04/vedio_analysis
+[33mfaaeff73[m new requirement
+[33m71aa5645[m Merge pull request #8 from features/problem-solving-feedback
+[33m5b0acda0[m[33m ([m[1;31morigin/features/problem-solving-feedback[m[33m)[m modified problem solving feedback
+[33mc03e79a8[m Merge pull request #7 from Roksana18cse04/vedio_analysis
+[33mb974fefa[m commit
+[33m05d62da3[m Merge branch 'vedio_analysis' of https://github.com/Roksana18cse04/MockInterviewResult into vedio_analysis
+[33m678a94da[m c
+[33mce7f7f27[m Merge pull request #6 from Roksana18cse04/feature/problem-solving-feedback
+[33m33dc9d12[m[33m ([m[1;31morigin/feature/problem-solving-feedback[m[33m)[m Merge pull request #5 from Roksana18cse04/vedio_analysis
+[33m24473450[m videoAnalysis
+[33md7e243c4[m Merge pull request #4 from Roksana18cse04/feature/problem-solving-feedback
+[33m8c981886[m problem solving feedback commit
+[33m8dc74431[m Merge pull request #3 from Roksana18cse04/frame_create
+[33m890f0cce[m[33m ([m[1;31morigin/frame_create[m[33m, [m[1;32mframe_create[m[33m)[m Merge branch 'main' into frame_create
+[33m06052aed[m frame create
+[33m51de1ed4[m Merge pull request #2 from Roksana18cse04/feature/question-generator
+[33m198f66d3[m[33m ([m[1;31morigin/features/question-generator[m[33m, [m[1;31morigin/feature/question-generator[m[33m)[m add question generator feature
+[33mf5616dcf[m Merge pull request #1 from Roksana18cse04/roksana
+[33m3504221f[m[33m ([m[1;31morigin/roksana[m[33m, [m[1;31morigin/Video/textExtract[m[33m, [m[1;32mroksana[m[33m)[m grok
+[33mb33d1005[m[33m ([m[1;32mmain[m[33m)[m text Exact
+[33mdf04f808[m Audio Exact From Vedio
+[33m1b9a133b[m Audio Exact From Vedio
