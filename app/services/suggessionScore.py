@@ -7,21 +7,19 @@ from dotenv import load_dotenv
 from app.models.request import FeedbackData,FeedbackScore
 
 router = APIRouter()
-load_dotenv()
+load_dotenv(override=True)
+
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+OPENROUTER_API_URL = "https://api.openrouter.ai/api/v1/chat/completions"  # Adjust the URL based on OpenRouter API docs
+
 # Define OpenRouter API endpoint and your API key
 
 
 def calculate_mock_interview_score(data: FeedbackScore):
     # Calculate total score based on weighted average
-    total_score = (data.articulation_score * 0.5) + (data.behavioral_score * 0.2) + (data.problem_solving_score *0.3)
+    total_score = (data.articulation_score * 0.3) + (data.behavioral_score * 0.2) + (data.problem_solving_score *0.5)
     # Return total score
-    return {"total_score": total_score}
-
-
-
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-OPENROUTER_API_URL = "https://api.openrouter.ai/api/v1/chat/completions"  # Adjust the URL based on OpenRouter API docs
-
+    return {"total_score":total_score}
 
 def generate_overall_feedback(data: FeedbackData):
     # Construct the prompt to send to OpenRouter
@@ -42,7 +40,7 @@ def generate_overall_feedback(data: FeedbackData):
     }
 
     payload = {
-        "model": "lama-3.3-70b-instruct",  # Adjust the model name if necessary
+        "model": "openai/gpt-3.5-turbo",  # Adjust the model name if necessary
         "messages": [
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": prompt}
@@ -57,6 +55,6 @@ def generate_overall_feedback(data: FeedbackData):
     if response.status_code == 200:
         result = response.json()
         overall_feedback = result['choices'][0]['message']['content'].strip()
-        return {"overall_feedback": overall_feedback}
+        return {"overall_feedback":overall_feedback}
     else:
         return {"error": "Error generating feedback", "details": response.text}

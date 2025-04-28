@@ -3,16 +3,18 @@ from fastapi.responses import FileResponse
 import os
 import uuid
 from app.services.feedbackGenerateBody import BodyAnalysisService
-from app.services.VideoToExtractTextandAudio import convert_video_to_audio
+from app.services.VideoToAudio import convert_video_to_audio
 from app.services.FeedbackGenerateArticulation import generate_articulation_feedback,analyze_audio_metrics
 from app.services.convertAudioToText import transcribe_audio_to_text
 from app.services.Problem_Solving_FeedbackGenarate import problem_solving_feedback
-from app.services.frameCreate import create_frames
 from app.core.config import config
 from app.models.request import InputData, FeedbackScore, FeedbackData
+from app.services.suggessionScore import calculate_mock_interview_score, generate_overall_feedback
 
 router = APIRouter()
-   
+
+import requests
+
 @router.post("/process-video/")
 async def process_video(file: UploadFile = File(...), question: str = Form(...)):
     try:
@@ -45,12 +47,6 @@ async def process_video(file: UploadFile = File(...), question: str = Form(...))
         # Generate articulation feedback
         feedback = generate_articulation_feedback(extracted_text, audio_metrics)
 
-        # Define the folder where frames will be saved
-        frame_folder_path = os.path.join(config.FRAMES_FOLDER, file.filename.rsplit('.', 1)[0])
-
-        # Create frames from the video
-        create_frames(temp_video_path, frame_folder_path, frame_rate=1)
-
         # Initialize body language analysis
         analysis_output_folder = os.path.join(config.BODY_ANALYSIS_FOLDER, str(uuid.uuid4()))
         annotated_frames_folder = os.path.join(config.BODY_ANALYSIS_FOLDER, str(uuid.uuid4()))
@@ -76,16 +72,38 @@ async def process_video(file: UploadFile = File(...), question: str = Form(...))
             transcript=extracted_text,
         )
         ps_feedback = problem_solving_feedback(data)
+
+        if ps_feedback["score"] == "Not available":
+            ps_feedback["score"] = 0  # or None or any default you want
+        else:
+            ps_feedback["score"] = int(ps_feedback["score"])
+
+        # calculate feedback score
+        feedback_score = FeedbackScore(
+            articulation_score=round(feedback["score"]),
+            behavioral_score=round(body_feedback["score"]),
+            problem_solving_score=ps_feedback["score"]
+        )
+        feedback_data = FeedbackData(
+            articulation_feedback=feedback["feedback"],
+            behavioral_feedback=body_feedback["feedback"],
+            problem_solving_feedback=ps_feedback["feedback"]
+        )
+        score=calculate_mock_interview_score(feedback_score)
+        overall_feedback = generate_overall_feedback(feedback_data)
+
         # Return the transcribed text, analysis result, and audio file name for download
         return {
             "audio_filename": temp_audio_filename,
             "transcribed_text": extracted_text,
-            "articulation_feedback": feedback,  # Include articulation feedback here
+            "Articulation": feedback,  # Include articulation feedback here
              # "analysis_csv": csv_path,
              # "summary": summary,
-            "body_feedback": body_feedback,
-            "problem_solving_feedback": ps_feedback,
+            "Behavioural Cue": body_feedback,
+            "Problem Solving": ps_feedback,
              # "annotated_frames_folder": annotated_frames_folder
+             "Inprep Score": score,
+             "what can i do better": overall_feedback,
         }
     
     except Exception as e:

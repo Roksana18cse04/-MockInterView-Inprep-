@@ -344,7 +344,7 @@ class BodyAnalysisService:
             headers = {
                 "Authorization": f"Bearer {openrouter_api_key}",
                 "Content-Type": "application/json",
-                "HTTP-Referer": "your-app-name-or-domain",  # Optional but recommended for OpenRouter analytics
+                "HTTP-Referer": "ai-powered-mock-interview",  # Optional but recommended for OpenRouter analytics
             }
 
             # Prepare the data for the request
@@ -370,7 +370,7 @@ class BodyAnalysisService:
 
             return {
                 "feedback": result, 
-                # "score": total_score
+                "score": total_score
                 
             }
 
