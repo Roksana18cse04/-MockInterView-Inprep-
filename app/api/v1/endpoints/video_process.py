@@ -3,11 +3,11 @@ from fastapi.responses import FileResponse
 import os
 import uuid
 from app.services.feedbackGenerateBody import BodyAnalysisService
-from app.services.VideoToExtractTextandAudio import convert_video_to_audio
+from app.services.VideoToAudio import convert_video_to_audio
 from app.services.FeedbackGenerateArticulation import generate_articulation_feedback,analyze_audio_metrics
 from app.services.convertAudioToText import transcribe_audio_to_text
 from app.services.Problem_Solving_FeedbackGenarate import problem_solving_feedback
-from app.services.frameCreate import create_frames
+
 from app.core.config import config
 from app.models.request import InputData, FeedbackScore, FeedbackData
 
@@ -44,12 +44,6 @@ async def process_video(file: UploadFile = File(...), question: str = Form(...))
 
         # Generate articulation feedback
         feedback = generate_articulation_feedback(extracted_text, audio_metrics)
-
-        # Define the folder where frames will be saved
-        frame_folder_path = os.path.join(config.FRAMES_FOLDER, file.filename.rsplit('.', 1)[0])
-
-        # Create frames from the video
-        create_frames(temp_video_path, frame_folder_path, frame_rate=1)
 
         # Initialize body language analysis
         analysis_output_folder = os.path.join(config.BODY_ANALYSIS_FOLDER, str(uuid.uuid4()))
