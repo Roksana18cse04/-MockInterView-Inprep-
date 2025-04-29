@@ -13,7 +13,6 @@ class Config:
             "transcript": "First, I would analyze the requirements. Then I would..."
         }
     }
-    
 
 class FeedbackScore(BaseModel):
     articulation_score: int  # e.g., 1 to 100
