@@ -149,6 +149,7 @@ PyPDF2
 pdfplumber 
 spacy
 faster-whisper
+cloudinary
 python-docx 
 pytesseract 
 pillow 

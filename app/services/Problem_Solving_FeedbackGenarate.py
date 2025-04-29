@@ -26,6 +26,7 @@ def problem_solving_feedback(data: InputData):
     Please write a short paragraph of feedback evaluating the user's problem solving. Focus on structure, logic, completeness, and clarity. 
     Do not mention any numeric score in the feedback.
     At the end, just internally set an overall accuracy score out of 100 in a variable called "score".
+    The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
     """
     
     # Step 2: OpenRouter API call
@@ -43,7 +44,7 @@ def problem_solving_feedback(data: InputData):
         "temperature": 0.7
     }
 
-    response = requests.post(url, headers=headers, json=payload)
+    response = requests.post(url, headers=headers, json=payload, timeout=10)
     response.raise_for_status()
     result = response.json()["choices"][0]["message"]["content"]
     

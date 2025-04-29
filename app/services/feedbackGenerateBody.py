@@ -328,6 +328,7 @@ class BodyAnalysisService:
             - Overall Body Language Score: {metrics['body_score']:.1f}/100
             Please write a short paragraph of feedback evaluating the user's body-behavioural. Focus on Eye contact posture score,overall body language score. 
             Do not mention any numeric score in the feedback.
+            The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
             """
 
             # OpenRouter API URL and your API Key
@@ -354,7 +355,7 @@ class BodyAnalysisService:
 
             # Make the API call
             url = "https://openrouter.ai/api/v1/chat/completions"
-            response = requests.post(url, headers=headers, json=payload)
+            response = requests.post(url, headers=headers, json=payload, timeout=10)
             response.raise_for_status()
             response_json = response.json()
             if "choices" in response_json and len(response_json["choices"]) > 0:

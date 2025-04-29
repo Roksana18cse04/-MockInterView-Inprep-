@@ -7,17 +7,25 @@ from app.services.VideoToAudio import convert_video_to_audio
 from app.services.FeedbackGenerateArticulation import generate_articulation_feedback,analyze_audio_metrics
 from app.services.convertAudioToText import transcribe_audio_to_text
 from app.services.Problem_Solving_FeedbackGenarate import problem_solving_feedback
-
+from app.services.suggessionScore import calculate_mock_interview_score, generate_overall_feedback
 from app.core.config import config
 from app.models.request import InputData, FeedbackScore, FeedbackData
-from app.services.suggessionScore import calculate_mock_interview_score, generate_overall_feedback
+import cloudinary
+import cloudinary.uploader
+
+import traceback
 
 router = APIRouter()
 
 import requests
 
 @router.post("/process-video/")
-async def process_video(file: UploadFile = File(...), question: str = Form(...)):
+async def process_video(
+    qid: int = Form(...),
+    islast: int = Form(...),
+    question: str = Form(...),
+    file: UploadFile = File(...)
+):
     try:
         # Temporary paths based on config
         temp_video_path = os.path.join(config.TEMP_VIDEO_PATH, file.filename)
@@ -35,6 +43,14 @@ async def process_video(file: UploadFile = File(...), question: str = Form(...))
         # Check if the uploaded file is a valid video
         if not temp_video_path.lower().endswith(('.mp4', '.mov', '.avi', '.mkv', '.wmv ')):
             raise ValueError("The uploaded file is not a valid video file.")
+        
+        # --- Upload to Cloudinary ---
+        response = cloudinary.uploader.upload_large(
+            temp_video_path,
+            resource_type="video"
+        )
+
+        video_url = response['secure_url']
 
         # Convert the video to audio
         audio_file_path = convert_video_to_audio(temp_video_path, temp_audio_path)
@@ -68,11 +84,11 @@ async def process_video(file: UploadFile = File(...), question: str = Form(...))
         os.remove(temp_video_path)
 
         # problem solving feedback
-        data=InputData(
+        input=InputData(
             question=question,
             transcript=extracted_text,
         )
-        ps_feedback = problem_solving_feedback(data)
+        ps_feedback = problem_solving_feedback(input)
 
         if ps_feedback["score"] == "Not available":
             ps_feedback["score"] = 0  # or None or any default you want
@@ -95,17 +111,22 @@ async def process_video(file: UploadFile = File(...), question: str = Form(...))
 
         # Return the transcribed text, analysis result, and audio file name for download
         return {
-            "audio_filename": temp_audio_filename,
-            "transcribed_text": extracted_text,
-            "Articulation": feedback,  # Include articulation feedback here
-             # "analysis_csv": csv_path,
-             # "summary": summary,
-            "Behavioural Cue": body_feedback,
-            "Problem Solving": ps_feedback,
-             # "annotated_frames_folder": annotated_frames_folder
-             "Inprep Score": score,
-             "what can i do better": overall_feedback,
+            "qid": qid,
+            "islast": islast,
+            "video_url": video_url,
+            "assessment":{
+                "audio_filename": temp_audio_filename,
+                "transcribed_text": extracted_text,
+                "Articulation": feedback,  # Include articulation feedback here
+                # "analysis_csv": csv_path,
+                # "summary": summary,
+                "Behavioural Cue": body_feedback,
+                "Problem Solving": ps_feedback,
+                # "annotated_frames_folder": annotated_frames_folder
+                "Inprep Score": score,
+                "what can i do better": overall_feedback
+            }       
         }
-    
     except Exception as e:
+        traceback.print_exc()  # 🔥 This will print full error in your terminal
         raise HTTPException(status_code=500, detail=f"Error processing video: {str(e)}")

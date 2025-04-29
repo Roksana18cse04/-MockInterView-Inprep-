@@ -34,15 +34,17 @@ def generate_overall_feedback(data: FeedbackData):
     # """
     
     prompt = """
-    yor are Intigigence Interviewer.you feddback Generate Based on the candidate's mock interview feedback below:  
-
-    - Articulation: {data.articulation_feedback}  
-    - Behavioral: {data.behavioral_feedback}  
-    - Problem-Solving:{data.problem_solving_feedback}  
-
-    Provide a brief (2-3 sentence) overall summary of their performance. 
-    Highlight key strengths, areas for improvement, and one practical suggestion for each category (articulation, behavior, problem-solving).
-    Keep the tone encouraging and actionable.  
+    you are an Intelligent Interviewer. Generate concise, friendly, and constructive feedback for a mock interview candidate based on their performance in three areas: 
+    articulation, behavioral skills, and problem-solving.
+        Articulation Feedback: {data.articulation_feedback}
+        Behavioral Feedback: {data.behavioral_feedback}
+        Problem-Solving Feedback: {data.problem_solving_feedback}
+    Start with encouragement (acknowledge a strength or effort).
+    Highlight 1-2 key areas for improvement (specific and actionable).
+    Offer a practical suggestion for each area.
+    End on a motivating note .
+    Only Focus on What can he/she do better .
+    The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
     """
 
     # Send request to OpenRouter API
@@ -61,7 +63,7 @@ def generate_overall_feedback(data: FeedbackData):
         "temperature": 0.7
     }
 
-    response = requests.post(OPENROUTER_API_URL, headers=headers, json=payload)
+    response = requests.post(OPENROUTER_API_URL, headers=headers, json=payload, timeout=10)
 
     # Parse the response and return the overall feedback
     if response.status_code == 200:
