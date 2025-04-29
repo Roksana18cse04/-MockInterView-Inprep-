@@ -23,14 +23,28 @@ def calculate_mock_interview_score(data: FeedbackScore):
 
 def generate_overall_feedback(data: FeedbackData):
     # Construct the prompt to send to OpenRouter
-    prompt = f"""
-    The following are individual feedbacks for a candidate in a mock interview:
+    # prompt = f"""
+    # The following are individual feedbacks for a candidate in a mock interview:
 
-    Articulation Feedback: {data.articulation_feedback}
-    Behavioral Feedback: {data.behavioral_feedback}
-    Problem-Solving Feedback: {data.problem_solving_feedback}
+    # Articulation Feedback: {data.articulation_feedback}
+    # Behavioral Feedback: {data.behavioral_feedback}
+    # Problem-Solving Feedback: {data.problem_solving_feedback}
 
-    Please provide an overall summary of the candidate's performance, highlighting areas for improvement and offering specific suggestions on how the candidate can improve in articulation, behavior, and problem-solving.
+    # Please provide an overall summary of the candidate's performance, highlighting areas for improvement and offering specific suggestions on how the candidate can improve in articulation, behavior, and problem-solving.
+    # """
+    
+    prompt = """
+    you are an Intelligent Interviewer. Generate concise, friendly, and constructive feedback for a mock interview candidate based on their performance in three areas: 
+    articulation, behavioral skills, and problem-solving.
+        Articulation Feedback: {data.articulation_feedback}
+        Behavioral Feedback: {data.behavioral_feedback}
+        Problem-Solving Feedback: {data.problem_solving_feedback}
+    Start with encouragement (acknowledge a strength or effort).
+    Highlight 1-2 key areas for improvement (specific and actionable).
+    Offer a practical suggestion for each area.
+    End on a motivating note .
+    Only Focus on What can he/she do better .
+    The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
     """
 
     # Send request to OpenRouter API

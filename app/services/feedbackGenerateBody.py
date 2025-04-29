@@ -328,6 +328,7 @@ class BodyAnalysisService:
             - Overall Body Language Score: {metrics['body_score']:.1f}/100
             Please write a short paragraph of feedback evaluating the user's body-behavioural. Focus on Eye contact posture score,overall body language score. 
             Do not mention any numeric score in the feedback.
+            The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
             """
 
             # OpenRouter API URL and your API Key

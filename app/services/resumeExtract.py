@@ -27,152 +27,140 @@ async def parse_resume_with_openrouter(text: str) -> Dict[str, Any]:
         "Content-Type": "application/json"
     }
     
-    prompt = f"""
+    # Prompt template
+    # Update prompt template with additional fields
+    prompt_template = """
+    STRICTLY FOLLOW THESE RULES WHEN All Data are Extract All sub fields are include and 
+    RESUME TEXT:
+        {resume_text}
         Analyze the following resume text and extract structured information in EXACTLY this JSON format.
         Follow these rules STRICTLY:
-        1. CAREER SUMMARY HANDLING:
+        1. Return ONLY valid JSON
+        2. Include ALL available information
+        3. Use NULL for missing fields
+        4. Maintain consistent field names
+        5. Preserve the exact structure shown
+        6. CAREER SUMMARY HANDLING:
         - Field should be named "summary" (always)
-        - Capture content from these sections if present:
-            * "Career Objective"
-            * "About Me" 
-            * "Professional Summary"
-            * "Objectives"
+        - "summary": Combine content from:
+            * "Career Objective"/"About Me"/"Professional Summary"/"Objectives"
+            * Format: "Role with X years experience. [Skills]. Seeking [goal]."
+            * Example: "Full-stack developer with 5+ years experience in React and Node.js. Seeking senior engineering role."
         - Content must be:
             * 2-3 sentences max
             * Begin with strong descriptor (e.g., "Results-driven...")
             * Include years of experience
             * End with career goals
         - Example: "Detail-oriented graphic designer with 5+ years experience creating marketing materials. Seeking senior designer role at innovative agency."
-        2. Return ONLY valid JSON
-        3. Include ALL available information
-        4. Use NULL for missing fields
-        5. Maintain consistent field names
-        6. Preserve the exact structure shown
-
-        RESUME TEXT:
-        {text}
-
+        
+        7. EDUCATION EXTRACTION:
+        - Extract details about each educational qualification. Include:
+            * "degree": Degree obtained (e.g., "Bachelor's in Computer Science")
+            * "institution": Name of institution
+            * "major_field": Major subject (e.g., "Computer Science")
+            * "education_level": Education level (e.g., "Undergraduate")
+            * "start_date": Start date (e.g., "2018-09")
+            * "completion_date": Completion date (e.g., "2022-06") or NULL
+            * "gpa": GPA value (e.g., "3.8") or NULL
+            * "gpa_scale": GPA scale (e.g., "4.0") or NULL
+        
+        8. PROJECT EXTRACTION:
+        - Extract every project details . Include:
+            * "Project name": Project title
+            * "Project description": 1-2 sentence project description
+            * "technologies": Technologies used in the project (e.g., ["React", "Node.js"])
+        
+        9. CERTIFICATION EXTRACTION:
+        - Extract details each certification if available:
+            * "Certification Name": Certification name
+            * "Issuing Organization": Issuing organization (e.g., "Coursera")
+            * "Date": Date obtained (e.g., "2021-12") or NULL
+        
+        10. TRAINING EXTRACTION:
+        - Extract training details if available:
+            * "Training Name": Training name
+            * "Organization": Training organization
+            * "Date": Date of completion (e.g., "2021-05")
+        
+        11. LANGUAGE EXTRACTION:
+        - Extract languages spoken and proficiency level:
+            * "Language": Language name (e.g., "English")
+            * "Proficiency": Proficiency level (e.g., "Fluent", "Intermediate")
+        
         REQUIRED OUTPUT JSON FORMAT:
         {{
-            
-        "summary": "Professional summary text here",
-        "name": "Full legal name",
-        "Date Of Birth : "user Birth Date if Available ",
-        "email": "Primary email",
-        "git-hub":"GitHub User name",
-        "phone": "Phone with country code",
-        "address": "Full mailing address",
-        "linkedIn": "Profile URL or NULL",
-        "Objectives" :"profile Careire objectives, about me, "
-        "technical_skills": ["List", "Of", "Hard", "Skills"],
-        "soft_skills": ["List", "Of", "Soft", "Skills"],
-        "projects": [
-            {{
-            "name": "Project name",
-            "description": "1-2 sentence description",
-            "technologies": ["List", "Of", "Tech", "Used"]
-            }}
-        ],
-        "education": [
-            {{
-            "degree": "Degree name",
-            "institution": "School name",
-            "year": "Graduation year",
-            "gpa": "GPA if available"
-            }}
-        ],
-        "experience": [
-            {{
-            "job_title": "Position title",
-            "company": "Employer name",
-            "duration": "MM/YYYY-MM/YYYY",
-            "responsibilities": [
-                "Bullet point 1",
-                "Bullet point 2"
+            "summary": "Professional summary text here",
+            "name": "Full legal name",
+            "Date Of Birth": null,
+            "email": "Primary email",
+            "git-hub": "GitHub username",
+            "phone": "Phone with country code",
+            "address": {{
+                "street": "Street address",
+                "city": "City name",
+                "state": "State/province code",
+                "postal_code": "Postal code",
+                "country": "Country code"
+            }},
+            "linkedIn": "Profile URL or null",
+            "technical_skills": ["List", "Of", "Hard", "Skills"],
+            "soft_skills": ["List", "Of", "Soft", "Skills"],
+            "projects": [
+                {{
+                    "Project name": "Project name",
+                    "Project description": "1-2 sentence description",
+                    "technologies": ["List", "Of", "Tech", "Used"]
+                }}
+            ],
+            "education": [
+                {{
+                    "degree": "Degree Name",
+                    "institution": "Institution Name",
+                    "major_field": "Major Subject",
+                    "education_level": "Undergraduate",
+                    "start_date": "YYYY-MM",
+                    "completion_date": "YYYY-MM or null",
+                    "gpa": "GPA value or null",
+                    "gpa_scale": "Scale (4.0/5.0/etc) or null"
+                }}
+            ],
+            "experience": [
+                {{
+                    "job_title": "Position title",
+                    "company": "Employer name",
+                    "duration": "YYYY-MM to YYYY-MM",
+                    "responsibilities": ["Responsibility 1", "Responsibility 2"],
+                    "skills": "Skills used",
+                    "start_date": "YYYY-MM",
+                    "end_date": "YYYY-MM or null"
+                }}
+            ],
+            "languages": [
+                {{
+                    "name": "Language name",
+                    "proficiency": "Native/Fluent/Intermediate/Basic"
+                }}
+            ],
+            "certifications": [
+                {{
+                    "Certification Name": "Certification name",
+                    "Issuing Organization": "Issuing organization",
+                    "Date": "YYYY-MM or null"
+                }}
+            ],
+            "training": [
+                {{
+                    "Training Name": "Training name",
+                    "Organization": "Training organization",
+                    "Date": "YYYY-MM"
+                }}
             ]
-            }}
-        ],
-        "achievements": ["List", "Of", "Awards"],
-        "references": [
-            {{
-            "name": "Reference name",
-            "relationship": "Professional relationship",
-            "contact": "Email/phone"
-            }}
-        ],
-        "languages": [
-            {{
-            "name": "Language name",
-            "proficiency": "Native/Fluent/Intermediate/Basic"
-            }}
-        ],
-        "certifications": ["List", "Of", "Certifications"]
         }}
+    """
 
-        SPECIAL INSTRUCTIONS:
-        1. For dates: Always use "MM/YYYY" format
-        2. For skills: Remove duplicates and group similar terms
-        3. For education: Include most recent degree first
-        4. For experience: Include current/most recent job first
-        5. Clean all text (remove special characters except ,.-)
-        6. If field not found, use NULL (never empty array/object)
-
-        EXAMPLE OUTPUT:
-        {{
-        "name": "John David Smith",
-        "email": "john.smith@example.com",
-        "phone": "+1 (555) 123-4567",
-        "address": "123 Main Street, New York, NY 10001",
-        "linkedIn": "linkedin.com/in/john-smith",
-        "technical_skills": ["Python", "TensorFlow", "AWS"],
-        "soft_skills": ["Team Leadership", "Problem Solving"],
-        "projects": [
-            {{
-            "name": "AI Resume Parser",
-            "description": "Built NLP pipeline for resume extraction",
-            "technologies": ["Python", "spaCy"]
-            }}
-        ],
-        "education": [
-            {{
-            "degree": "MS Computer Science",
-            "institution": "Stanford University",
-            "year": "2020",
-            "gpa": "3.8"
-            }}
-        ],
-        "experience": [
-            {{
-            "job_title": "Senior AI Engineer",
-            "company": "Google",
-            "duration": "01/2021-Present",
-            "responsibilities": [
-                "Lead ML model development",
-                "Optimized inference pipelines"
-            ]
-            }}
-        ],
-        "achievements": ["Google Excellence Award 2022"],
-        "references": [
-            {{
-            "name": "Dr. Sarah Johnson",
-            "relationship": "Thesis Advisor",
-            "contact": "s.johnson@stanford.edu"
-            }}
-        ],
-        "languages": [
-            {{
-            "name": "English",
-            "proficiency": "Native"
-            }}
-        ],
-        "certifications": ["AWS Certified ML Specialist"]
-        }}
-        """
-    
     payload = {
-        "model": "mistralai/mistral-7b-instruct",
-        "messages": [{"role": "user", "content": prompt}],
+        "model": "openai/gpt-3.5-turbo",
+        "messages": [{"role": "user", "content": prompt_template.format(resume_text=text)}],
         "response_format": {"type": "json_object"}
     }
 
