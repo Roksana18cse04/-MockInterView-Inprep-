@@ -17,17 +17,27 @@ class InputData(BaseModel):
 def problem_solving_feedback(data: InputData):
     # Step 1: Build prompt
     prompt = f"""
-    You are an AI interviewer. Your job is to evaluate the candidate's problem-solving ability.
+        Analyze this response strictly for relevance to the question. Follow these steps:
 
-    Question: {data.question}
+        1. Relevance Check (MANDATORY FIRST STEP):
+        - Question: "{data.question}"
+        - Response: "{data.transcript}"
+        - If the response doesn't directly address the question, say: 
+        "You focused on [X] when the question asked about [Y]. For better answers, [specific corrective action]."
 
-    Transcript: {data.transcript}
+        2. Only if relevant:
+        - Highlight 1 specific strength ("Your approach to [specific aspect] worked well because...")
+        - Suggest 1 concrete improvement ("Next time, consider adding [missing element] like '[example]'")
+        - Encourage ("This shows good progress in [skill area]!")
 
-    Please write a short paragraph of feedback evaluating the user's problem solving. Focus on structure, logic, completeness, and clarity. 
-    Do not mention any numeric score in the feedback.
-    At the end, just internally set an overall accuracy score out of 100 in a variable called "score".
-    The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
-    """
+        3. Rules:
+        - ALWAYS start with relevance judgment
+        - Keep to 3 sentences MAX
+        - Never use "feedback" or "score"
+        - Internally set score: relevance(50%), logic(25%), clarity(15%), completeness(10%).
+        - For irrelevant answers, score caps at 40 
+        - Never show scoring logic
+        """
     
     # Step 2: OpenRouter API call
     url = "https://openrouter.ai/api/v1/chat/completions"
@@ -37,7 +47,7 @@ def problem_solving_feedback(data: InputData):
         "Referer": "https://your-domain.com"  # if you have a real domain, or just a placeholder
     }
     payload = {
-        "model": "openai/gpt-3.5-turbo",  # or "anthropic/claude-3-opus-20240229"
+        "model": "meta-llama/llama-3.1-8b-instruct",  # or "anthropic/claude-3-opus-20240229"
         "messages": [
             {"role": "user", "content": prompt}
         ],

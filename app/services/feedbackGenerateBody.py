@@ -321,11 +321,12 @@ class BodyAnalysisService:
             
             # Generate feedback prompt
             prompt = f"""
-            You are an AI interviewer. Your job is to evaluate the candidate's body-behavioural cue   Feedback Generate
-            Analyze this interview body language data:
-            - Eye Contact: {metrics['eye_contact']:.1f}% of the time
-            - Posture Score: {metrics['posture_score']:.1f}/100
-            - Body Language Score: {metrics['body_score']:.1f}/100
+            You are an AI interviewer providing feedback on behavioral cues observed during the interview focusing on: 
+                - Eye Contact: {metrics['eye_contact']:.1f}% of the time
+                - Posture Score: {metrics['posture_score']:.1f}/100
+                - Body Language Score: {metrics['body_score']:.1f}/100
+            * Use friendly, supportive language and speak directly to the candidate using 'you'."
+            Avoid any generic framing like 'here is the 'feedback '."Be no more than 2–3 short sentences (max 45–50 words)
             Please write a short paragraph of feedback evaluating the user's body-behavioural. Focus on Eye contact posture score,overall body language score. 
             Do not mention any numeric score in the feedback.
             The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
@@ -346,7 +347,7 @@ class BodyAnalysisService:
 
             # Prepare the data for the request
             payload = {
-                "model": "openai/gpt-3.5-turbo", # oranthropic/claude-3-opus-20240229"
+                "model": "meta-llama/llama-3.1-8b-instruct", # oranthropic/claude-3-opus-20240229"
                 "messages": [
                     {"role": "user", "content": prompt}
                 ],

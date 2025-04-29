@@ -80,15 +80,19 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
         total_score = audio_metrics["total_score"] 
         # Create the prompt for the feedback generation
         prompt = f"""
-         You are an AI interviewer. Your job is to evaluate the candidate's Articulation Tone Analysis Feedback Generate
+         You are an AI interviewer providing feedback on Articulation  observed during the interview focusing on:
         - Text Transcript: "{text}"
             - Audio Analysis Metrics:
                 - Tone: {audio_metrics['tone']} (e.g., confident, neutral, nervous)
                 - Pacing: {audio_metrics['pacing']} (e.g., fast, slow, appropriate)
                 - Clarity: {audio_metrics['clarity']} (e.g., clear, unclear, mumbled)
                 - Volume: {audio_metrics['volume']} (e.g., too soft, too loud, appropriate)
-            Please write a short paragraph of feedback evaluating the user's Ariculation Spoken Tone Analysis. Focus onTone,Pacing,Clarity,Volume. 
+            * Use friendly, supportive language and speak directly to the candidate using 'you'."
+            Avoid any generic framing like 'here is the  'articulation feedback 'or 'feedback '."Be no more than 2–3 short sentences (max 45–50 words)
+            Please write a short paragraph of feedback evaluating the user's Ariculation Spoken Tone Analysis. Focus on  Tone,Pacing,Clarity,Volume. 
             Do not mention any numeric score in the feedback.
+            The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
+
             """
         
         # Step 2: OpenRouter API call
@@ -99,7 +103,7 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             "HTTP-Referer": "ai-mock-interview",  # Optional but recommended for OpenRouter analytics
         }
         payload = {
-            "model": "openai/gpt-3.5-turbo",  # or "anthropic/claude-3-opus-20240229"
+            "model": "meta-llama/llama-3.1-8b-instruct",  # or "anthropic/claude-3-opus-20240229"
             "messages": [
                 {"role": "user", "content": prompt}
             ],
