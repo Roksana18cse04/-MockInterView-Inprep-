@@ -57,6 +57,7 @@ async def parse_resume_with_openrouter(text: str) -> Dict[str, Any]:
             
         "summary": "Professional summary text here",
         "name": "Full legal name",
+        "Date Of Birth : "user Birth Date if Available ",
         "email": "Primary email",
         "git-hub":"GitHub User name",
         "phone": "Phone with country code",
