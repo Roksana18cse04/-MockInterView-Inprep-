@@ -149,3 +149,10 @@ PyPDF2
 pdfplumber 
 spacy
 faster-whisper
+python-docx 
+pytesseract 
+pillow 
+transformers 
+torch 
+sentencepiece
+httpx
