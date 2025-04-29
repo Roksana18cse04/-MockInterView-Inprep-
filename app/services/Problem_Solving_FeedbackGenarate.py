@@ -17,12 +17,9 @@ class InputData(BaseModel):
 def problem_solving_feedback(data: InputData):
     # Step 1: Build prompt
     prompt = f"""
-    You are an AI interviewer. Your job is to evaluate the candidate's problem-solving ability.
-
+    You are an AI interviewer providing feedback on provlem Solving Ability observed during the interview focusing on:
     Question: {data.question}
-
     Transcript: {data.transcript}
-
     Please write a short paragraph of feedback evaluating the user's problem solving. Focus on structure, logic, completeness, and clarity. 
     Do not mention any numeric score in the feedback.
     At the end, just internally set an overall accuracy score out of 100 in a variable called "score".
@@ -37,7 +34,7 @@ def problem_solving_feedback(data: InputData):
         "Referer": "https://your-domain.com"  # if you have a real domain, or just a placeholder
     }
     payload = {
-        "model": "openai/gpt-3.5-turbo",  # or "anthropic/claude-3-opus-20240229"
+        "model": "meta-llama/llama-3.1-8b-instruct",  # or "anthropic/claude-3-opus-20240229"
         "messages": [
             {"role": "user", "content": prompt}
         ],
