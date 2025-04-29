@@ -22,7 +22,7 @@ import requests
 @router.post("/process-video/")
 async def process_video(
     qid: int = Form(...),
-    islast: int = Form(...),
+    islast: bool = Form(...),
     question: str = Form(...),
     file: UploadFile = File(...)
 ):
@@ -98,7 +98,7 @@ async def process_video(
         # calculate feedback score
         feedback_score = FeedbackScore(
             articulation_score=round(feedback["score"]),
-            behavioral_score=round(body_feedback["score"]),
+            behavioral_score=round(body_feedback["score"]),   
             problem_solving_score=ps_feedback["score"]
         )
         feedback_data = FeedbackData(
@@ -115,14 +115,14 @@ async def process_video(
             "islast": islast,
             "video_url": video_url,
             "assessment":{
-                "audio_filename": temp_audio_filename,
-                "transcribed_text": extracted_text,
-                "Articulation": feedback,  # Include articulation feedback here
+                # "audio_filename": temp_audio_filename,
+                # "transcribed_text": extracted_text,
                 # "analysis_csv": csv_path,
                 # "summary": summary,
+                # "annotated_frames_folder": annotated_frames_folder
+                "Articulation": feedback,
                 "Behavioural Cue": body_feedback,
                 "Problem Solving": ps_feedback,
-                # "annotated_frames_folder": annotated_frames_folder
                 "Inprep Score": score,
                 "what can i do better": overall_feedback
             }       
