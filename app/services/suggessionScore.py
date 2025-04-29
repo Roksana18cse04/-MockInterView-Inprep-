@@ -23,14 +23,26 @@ def calculate_mock_interview_score(data: FeedbackScore):
 
 def generate_overall_feedback(data: FeedbackData):
     # Construct the prompt to send to OpenRouter
-    prompt = f"""
-    The following are individual feedbacks for a candidate in a mock interview:
+    # prompt = f"""
+    # The following are individual feedbacks for a candidate in a mock interview:
 
-    Articulation Feedback: {data.articulation_feedback}
-    Behavioral Feedback: {data.behavioral_feedback}
-    Problem-Solving Feedback: {data.problem_solving_feedback}
+    # Articulation Feedback: {data.articulation_feedback}
+    # Behavioral Feedback: {data.behavioral_feedback}
+    # Problem-Solving Feedback: {data.problem_solving_feedback}
 
-    Please provide an overall summary of the candidate's performance, highlighting areas for improvement and offering specific suggestions on how the candidate can improve in articulation, behavior, and problem-solving.
+    # Please provide an overall summary of the candidate's performance, highlighting areas for improvement and offering specific suggestions on how the candidate can improve in articulation, behavior, and problem-solving.
+    # """
+    
+    prompt = """
+    yor are Intigigence Interviewer.you feddback Generate Based on the candidate's mock interview feedback below:  
+
+    - Articulation: {data.articulation_feedback}  
+    - Behavioral: {data.behavioral_feedback}  
+    - Problem-Solving:{data.problem_solving_feedback}  
+
+    Provide a brief (2-3 sentence) overall summary of their performance. 
+    Highlight key strengths, areas for improvement, and one practical suggestion for each category (articulation, behavior, problem-solving).
+    Keep the tone encouraging and actionable.  
     """
 
     # Send request to OpenRouter API
