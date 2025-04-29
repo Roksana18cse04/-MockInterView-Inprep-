@@ -14,7 +14,7 @@ def generate_ai_feedback(prompt: str) -> str:
         "Content-Type": "application/json"
     }
     payload = {
-        "model": "openai/gpt-3.5-turbo",  
+        "model": "openai/gpt-4-turbo",  
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.7,
         "max_tokens": 300,
@@ -32,10 +32,18 @@ def generate_ai_feedback(prompt: str) -> str:
 # --------------------------------------------------
 def build_section_prompt(section_name: str, feedbacks: List[str]) -> str:
     prompt = (
-        f"You are a professional interview coach.\n\n"
-        f"Below are feedback entries from several interviews focused on {section_name}.\n"
-        f"Please summarize the overall {section_name.lower()} performance across all entries.\n"
-        f"Identify recurring strengths, common issues, and suggest 1–2 actionable tips for improvement.\n\n"
+        f"You are a friendly and professional AI interview coach.\n"
+        f"Below are feedback notes from mock interviews focused on {section_name}.\n"
+        f"Please write a short summary addressed directly to the candidate.\n\n"
+        f"Your summary should:\n"
+        f"- Be no more than 2–3 short sentences (max 45–50 words).\n"
+        f"- Highlight one clear strength and one area for improvement.\n"
+        f"- Give one specific, practical tip the candidate can apply.\n"
+        f"- Use friendly, supportive language and speak directly to the candidate using 'you'.\n"
+        f"- Avoid any generic framing like 'here is the summary' or 'feedback 1'.\n"
+        f"- Do not mention percentages, scores, or exact numbers.\n"
+        f"- Do not use the word 'overall'."
+
     )
 
     for idx, feedback in enumerate(feedbacks, 1):
@@ -71,13 +79,19 @@ def make_feedbacks_and_scores(data):
     
     # Generate overall feedback summary
     suggestion_prompt = (
-        "You are a professional interview coach.\n\n"
-        "Below is interview feedback in three categories:\n\n"
-        f"Articulation Feedback:\n{articulation_feedback}\n\n"
-        f"Behavioural Cue Feedback:\n{behavioural_feedback}\n\n"
-        f"Problem Solving Feedback:\n{problem_feedback}\n\n"
-        "Based on the above, gives 2–3 clear, practical suggestions the candidate should focus on to improve their interview performance. "
-        "Be concise and actionable."
+        """
+        you are an Intelligent Interviewer. Generate concise, friendly, and constructive feedback for a mock interview candidate based on their performance in three areas: 
+        articulation, behavioral skills, and problem-solving.
+            Articulation Feedback: {articulation_feedback}
+            Behavioral Feedback: {behavioral_feedback}
+            Problem-Solving Feedback: {problem_feedback}
+        Start with encouragement (acknowledge a strength or effort).
+        Highlight 1-2 key areas for improvement (specific and actionable).
+        Offer a practical suggestion for each area.
+        End on a motivating note .
+        Do not use headers like 'Here is a summary or feedback'.
+        The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence.
+        """
     )
     suggestion_feedback = generate_ai_feedback(suggestion_prompt)
     
