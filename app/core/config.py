@@ -25,4 +25,13 @@ class ProductionConfig(Config):
     DEBUG = False
     ENV = 'production'
 
+import cloudinary
+
+cloudinary.config(
+  cloud_name = 'dbnf4vmma',
+  api_key = '467312763578418',
+  api_secret = 'Q1QNmgnx_boUcJGZa0QFmqtT4gE'
+)
+
+
 config = DevelopmentConfig  # Set the environment here (Development/Production)

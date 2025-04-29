@@ -149,3 +149,4 @@ PyPDF2
 pdfplumber 
 spacy
 faster-whisper
+cloudinary
