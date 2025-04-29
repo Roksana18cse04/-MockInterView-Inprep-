@@ -89,6 +89,8 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
                 - Volume: {audio_metrics['volume']} (e.g., too soft, too loud, appropriate)
             Please write a short paragraph of feedback evaluating the user's Ariculation Spoken Tone Analysis. Focus onTone,Pacing,Clarity,Volume. 
             Do not mention any numeric score in the feedback.
+            The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
+
             """
         
         # Step 2: OpenRouter API call
