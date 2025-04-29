@@ -5,6 +5,8 @@ from app.api.v1.endpoints.resume_extract_routes import resume_router as resume_e
 from app.api.v1.endpoints.video_process import router as video_router
 from app.api.v1.endpoints.q_generator import router as q_generator_router
 from app.api.v1.endpoints.overall_generator import router as overall_generator_router
+import os
+import uvicorn
 
 app = FastAPI()
 
@@ -22,3 +24,8 @@ app.include_router(overall_generator_router, prefix="/api/v1/overall_generator",
 @app.get("/")
 def read_root():
     return {"message": f"Welcome to the {config.PROJECT_NAME} API", "version": config.VERSION}
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 10000))
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)
+
