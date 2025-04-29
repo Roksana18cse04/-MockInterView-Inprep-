@@ -87,6 +87,8 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
                 - Pacing: {audio_metrics['pacing']} (e.g., fast, slow, appropriate)
                 - Clarity: {audio_metrics['clarity']} (e.g., clear, unclear, mumbled)
                 - Volume: {audio_metrics['volume']} (e.g., too soft, too loud, appropriate)
+            * Use friendly, supportive language and speak directly to the candidate using 'you'."
+            Avoid any generic framing like 'here is the  'articulation feedback 'or 'feedback '."Be no more than 2–3 short sentences (max 45–50 words)
             Please write a short paragraph of feedback evaluating the user's Ariculation Spoken Tone Analysis. Focus on  Tone,Pacing,Clarity,Volume. 
             Do not mention any numeric score in the feedback.
             The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
