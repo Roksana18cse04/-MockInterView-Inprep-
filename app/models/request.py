@@ -23,3 +23,16 @@ class FeedbackData(BaseModel):
     articulation_feedback: str
     behavioral_feedback: str
     problem_solving_feedback: str
+
+class FBlock(BaseModel):
+    feedback: str
+    score: float
+
+class InprepScore(BaseModel):
+    total_score: float
+
+class Assessment(BaseModel):
+    Articulation: FBlock
+    Behavioural_Cue: FBlock
+    Problem_Solving: FBlock
+    Inprep_Score: InprepScore
