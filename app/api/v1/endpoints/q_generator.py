@@ -16,16 +16,17 @@ class InputData(BaseModel):
 @router.post("/generate-questions")
 def generate_questions(data: InputData):
     prompt = f"""
-    Generate "{data.num}" interview questions based on the topic: "{data.topic}".
-    Include a mix of technical, analytical, and situational questions.
-    Just list the questions without any explanations or descriptions.
-    Format:
-    1. Question 1
-    2. Question 2
-    3. Question 3
-    4. Question 4
-    5. Question 5
-    """
+        Generate {data.num} interview questions based on the topic: "{data.topic}".
+        Include a mix of technical, analytical, and situational questions.
+        Return the questions as a valid Python list of strings, like this:
+        [
+            "Question 1?",
+            "Question 2?",
+            ...
+        ]
+        Do not include any extra explanation or text.
+        """
+
 
     headers = {
         "Authorization": f"Bearer {GROQ_API_KEY}",
