@@ -8,6 +8,9 @@ from app.api.v1.endpoints.overall_generator import router as overall_generator_r
 import os
 import uvicorn
 
+from dotenv import load_dotenv
+load_dotenv()
+
 app = FastAPI()
 
 # Include the video conversion router
@@ -26,7 +29,7 @@ def read_root():
     return {"message": f"Welcome to the {config.PROJECT_NAME} API", "version": config.VERSION}
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 10000))
-    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=False)
     
 
