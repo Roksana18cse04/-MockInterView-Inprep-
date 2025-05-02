@@ -6,7 +6,9 @@ from app.api.v1.endpoints.video_process import router as video_router
 from app.api.v1.endpoints.q_generator import router as q_generator_router
 from app.api.v1.endpoints.overall_generator import router as overall_generator_router
 
-app = FastAPI()
+app = FastAPI(
+    root_path="/in-prep",
+)
 
 # Include the video conversion router
 app.include_router(resume_extract_router,prefix="/api/v1/extract-resume", tags=["Resume Parser"])

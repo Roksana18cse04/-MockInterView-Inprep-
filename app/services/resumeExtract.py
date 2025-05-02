@@ -5,9 +5,14 @@ import os
 from io import BytesIO
 from typing import Optional, Dict, Any
 
+
+from dotenv import load_dotenv
+
+load_dotenv()
 # Configuration
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
+
 
 def extract_text_from_resume(pdf_file: BytesIO) -> str:
     """Extract text from PDF using pdfplumber"""
