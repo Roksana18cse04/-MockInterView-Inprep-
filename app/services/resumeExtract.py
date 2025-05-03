@@ -2,9 +2,13 @@ from fastapi import HTTPException
 import pdfplumber
 import httpx
 import os
+import json
 from io import BytesIO
 from typing import Optional, Dict, Any
+from dotenv import load_dotenv
 
+
+load_dotenv(override=True) 
 # Configuration
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -28,7 +32,6 @@ async def parse_resume_with_openrouter(text: str) -> Dict[str, Any]:
     }
     
     # Prompt template
-    # Update prompt template with additional fields
     prompt_template = """
     STRICTLY FOLLOW THESE RULES WHEN All Data are Extract All sub fields are include and 
     RESUME TEXT:
@@ -168,7 +171,30 @@ async def parse_resume_with_openrouter(text: str) -> Dict[str, Any]:
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(OPENROUTER_API_URL, json=payload, headers=headers)
             response.raise_for_status()
-            return response.json()["choices"][0]["message"]["content"]
+
+            # Get the response JSON
+            response_data = response.json()
+            
+            # Extract the content which should be a JSON string
+            content = response_data["choices"][0]["message"]["content"]
+            
+            try:
+                # Parse the JSON content directly
+                parsed_data = json.loads(content)
+                return parsed_data
+            except json.JSONDecodeError as e:
+                # If parsing fails, try to clean the content
+                try:
+                    # Remove extra backslashes and newlines
+                    cleaned_content = content.replace('\\"', '"').replace('\\n', '')
+                    parsed_data = json.loads(cleaned_content)
+                    return parsed_data
+                except json.JSONDecodeError:
+                    raise HTTPException(
+                        status_code=500,
+                        detail=f"Failed to parse JSON response from OpenRouter: {str(e)}. Content: {content}"
+                    )
+
     except httpx.HTTPStatusError as e:
         raise HTTPException(status_code=502, detail=f"OpenRouter API error: {e.response.text}")
     except Exception as e:
