@@ -17,7 +17,6 @@ class InputData(BaseModel):
 def generate_questions(data: InputData):
     prompt = f"""
         Generate {data.num} interview questions based on the topic: "{data.topic}".
-        Include a mix of technical, analytical, and situational questions.
         Return the questions as a valid Python list of strings, like this:
         [
             "Question 1?",
