@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 import requests
 import os
+import json
 from dotenv import load_dotenv
 
 router = APIRouter()
@@ -9,21 +10,18 @@ router = APIRouter()
 load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-class InputData(BaseModel):
-    topic: str
-    num: int
-
 @router.post("/generate-questions")
-def generate_questions(data: InputData):
+def generate_questions(topic: str):
     prompt = f"""
-        Generate {data.num} interview questions based on the topic: "{data.topic}".
-        Return the questions as a valid Python list of strings, like this:
+        Generate interview questions based on the topic: "{topic}".
+        For each question, estimate an appropriate time limit in seconds based on complexity.
+        Return the result as a valid Python list of dictionaries like:
         [
-            "Question 1?",
-            "Question 2?",
+            {{"question": "Question 1?", "time_limit": 90}},
+            {{"question": "Question 2?", "time_limit": 180}},
             ...
         ]
-        Do not include any extra explanation or text.
+        No extra explanation or formatting.
         """
 
 
@@ -53,6 +51,8 @@ def generate_questions(data: InputData):
 
     result = response.json()
     questions = result['choices'][0]['message']['content']
-    print(questions)
-    return {"questions": questions}
+    questions_cleaned = json.loads( questions.encode().decode('unicode_escape').replace('\n', ' ').replace('\\','').strip() )
+
+    print(questions_cleaned)
+    return {"questions": questions_cleaned}
 
