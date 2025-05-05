@@ -24,9 +24,19 @@ def generate_ai_feedback(prompt: str) -> str:
     }
 
     response = requests.post(url, headers=headers, json=payload)
-    response.raise_for_status()  # Raise an error for bad responses
-
-    return response.json()["choices"][0]["message"]["content"]
+    try:
+        response.raise_for_status()
+        data = response.json()
+        if "choices" not in data:
+            raise ValueError(f"Unexpected API response format: {data}")
+        return data["choices"][0]["message"]["content"]
+    except requests.exceptions.RequestException as e:
+        print("HTTP error:", e)
+        print("Response:", response.text)
+        raise
+    except Exception as e:
+        print("Parsing error:", e)
+        raise
 
 # Generate prompt for each section
 # --------------------------------------------------
@@ -78,21 +88,20 @@ def make_feedbacks_and_scores(data):
     problem_feedback= generate_ai_feedback(problem_prompt)
     
     # Generate overall feedback summary
-    suggestion_prompt = (
-        """
-        you are an Intelligent Interviewer. Generate concise, friendly, and constructive feedback for a mock interview candidate based on their performance in three areas: 
+    suggestion_prompt = f"""
+        You are an Intelligent Interviewer. Generate concise, friendly, and constructive feedback for a mock interview candidate based on their performance in three areas: 
         articulation, behavioral skills, and problem-solving.
             Articulation Feedback: {articulation_feedback}
-            Behavioral Feedback: {behavioral_feedback}
+            Behavioral Feedback: {behavioural_feedback}
             Problem-Solving Feedback: {problem_feedback}
         Start with encouragement (acknowledge a strength or effort).
         Highlight 1-2 key areas for improvement (specific and actionable).
         Offer a practical suggestion for each area.
-        End on a motivating note .
+        End on a motivating note.
         Do not use headers like 'Here is a summary or feedback'.
-        The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence.
+        The feedback should be short, unique, and beautifully representative with a motivational tone in only 3 or 4 sentences.
         """
-    )
+
     suggestion_feedback = generate_ai_feedback(suggestion_prompt)
     
     return {
@@ -112,46 +121,5 @@ def make_feedbacks_and_scores(data):
         "inprep_score": inprep_score,    
         "what can i do better": suggestion_feedback
     }
-
-# Prompt Builder
-# ---------------------
-# def make_prompt_and_score(data) -> str:
-#     prompt = (
-#         "You are an expert mock interview coach. Below are multiple interview assessments.\n"
-#         "Each includes articulation, behavioral cues, and problem-solving feedback.\n"
-#         "Summarize the candidate’s overall performance, highlighting strengths, weaknesses,\n"
-#         "and suggest 2-3 actionable tips for improvement. Use a professional and constructive tone.\n\n"
-#     )
-#     articulation_sum=0
-#     behavioral_sum=0
-#     problem_solving_sum=0
-#     inprep_sum=0
-#     for i, a in enumerate(data, 1):
-#         prompt += f"Assessment {i}:\n"
-#         prompt += f"- Articulation (Score: {a.Articulation.score}): {a.Articulation.feedback}\n"
-#         prompt += f"- Behavioural Cue (Score: {a.Behavioural_Cue.score}): {a.Behavioural_Cue.feedback}\n"
-#         prompt += f"- Problem Solving (Score: {a.Problem_Solving.score}): {a.Problem_Solving.feedback}\n"
-#         prompt += f"- Inprep Score: {a.Inprep_Score.total_score}\n\n"
-
-#         articulation_sum += a.Articulation.score
-#         behavioral_sum += a.Behavioural_Cue.score
-#         problem_solving_sum += a.Problem_Solving.score
-#         inprep_sum += a.Inprep_Score.total_score
-
-#     prompt += "Now generate a professional and detailed overall feedback summary for this candidate."
-#     avg_articulation = articulation_sum / len(data)
-#     avg_behavioral = behavioral_sum / len(data)
-#     avg_problem_solving = problem_solving_sum / len(data)
-#     avg_inprep = inprep_sum / len(data)
-#     overall_score = (avg_articulation + avg_behavioral + avg_problem_solving + avg_inprep) / 4
-
-#     return {
-#         "prompt": prompt,
-#         "overall_score": overall_score,
-#         "articulation": avg_articulation,
-#         "behavioral cue": avg_behavioral,
-#         "problem solving": avg_problem_solving,
-#         "inprep score": avg_inprep,
-#     }
 
 
