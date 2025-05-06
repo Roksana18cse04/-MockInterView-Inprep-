@@ -4,12 +4,12 @@ import requests
 import os
 import json
 from dotenv import load_dotenv
- 
+
 router = APIRouter()
- 
+
 load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
- 
+
 @router.post("/generate-questions")
 def generate_questions(topic: str):
     prompt = f"""
@@ -23,13 +23,12 @@ def generate_questions(topic: str):
         ]
         No extra explanation or formatting.
         """
- 
- 
+
     headers = {
         "Authorization": f"Bearer {GROQ_API_KEY}",
         "Content-Type": "application/json"
     }
- 
+
     body = {
         "model":"llama3-70b-8192",
         "messages": [
@@ -39,19 +38,21 @@ def generate_questions(topic: str):
         "max_tokens": 300,
         "temperature": 0.7
     }
- 
+
     response = requests.post(
         "https://api.groq.com/openai/v1/chat/completions",
         headers=headers,
         json=body
     )
- 
+
     if response.status_code != 200:
         return {"error": response.json()}
- 
+
     result = response.json()
     questions = result['choices'][0]['message']['content']
-    questions_cleaned = json.loads( questions.encode().decode('unicode_escape').replace('\n', ' ').replace('\\','').strip() )
- 
+    
+    # Cleaning the JSON string
+    questions_cleaned = json.loads(questions.replace('\n', ' ').replace('\\', ''))
+    
     print(questions_cleaned)
     return {"questions": questions_cleaned}
