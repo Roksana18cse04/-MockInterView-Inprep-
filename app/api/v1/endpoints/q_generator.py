@@ -51,8 +51,9 @@ def generate_questions(topic: str):
 
     result = response.json()
     questions = result['choices'][0]['message']['content']
-    questions_cleaned = json.loads( questions.encode().decode('unicode_escape').replace('\n', ' ').replace('\\','').strip() )
-
+    # questions_cleaned = json.loads( questions.encode().decode('unicode_escape').replace('\n', ' ').replace('\\','').strip() )
+    questions_cleaned = json.loads(questions.replace('\n', ' ').replace('\\', ''))
+    
     print(questions_cleaned)
     return {"questions": questions_cleaned}
 
