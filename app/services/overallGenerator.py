@@ -72,8 +72,8 @@ def make_feedbacks_and_scores(data):
 
     # Build prompts (no scores)
     articulation_prompt = build_section_prompt("Articulation", articulation_feedbacks)
-    behavioural_prompt = build_section_prompt("Behavioural Cue", behavioural_feedbacks)
-    problem_prompt = build_section_prompt("Problem Solving", problem_feedbacks)
+    behavioural_prompt = build_section_prompt("Behavioural_Cue", behavioural_feedbacks)
+    problem_prompt = build_section_prompt("Problem_Solving", problem_feedbacks)
 
     # calculate average scores
     articulation_score=round(sum(a.Articulation.score for a in data) / len(data) )
@@ -81,6 +81,7 @@ def make_feedbacks_and_scores(data):
     problem_score=round( sum(a.Problem_Solving.score for a in data) / len(data) )
     inprep_score=round( sum(a.Inprep_Score.total_score for a in data) / len(data) )
     overall_score=round( (articulation_score+ behavioural_score+ problem_score+inprep_score) / 4 )
+    content_score=round( sum(a.Content_Score for a in data) / len(data) )
 
     # generate AI feedbacks
     articulation_feedback= generate_ai_feedback(articulation_prompt)
@@ -110,16 +111,17 @@ def make_feedbacks_and_scores(data):
             "feedback": articulation_feedback,
             "score": articulation_score
         },
-        "behavioural cue": {
+        "behavioural_cue": {
             "feedback": behavioural_feedback,
             "score": behavioural_score
         },
-        "problem solving": {
+        "problem_solving": {
             "feedback": problem_feedback,
             "score": problem_score
         },
         "inprep_score": inprep_score,    
-        "what can i do better": suggestion_feedback
+        "what_can_i_do_better": suggestion_feedback,
+        "Content_Score": content_score
     }
 
 

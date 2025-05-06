@@ -123,7 +123,7 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
 
         return {
             "feedback": result,
-            "score": total_score,
+            "score": total_score*10,
         }
     except Exception as e:
         # Log the error and return a fallback message
