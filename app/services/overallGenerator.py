@@ -118,8 +118,12 @@ def make_feedbacks_and_scores(data):
             "score": problem_score
         },
         "inprep_score": inprep_score,    
-        "what_can_i_do_better": suggestion_feedback,
+
+        "what can i do better":{
+            "overall_feedback": suggestion_feedback,
+        } 
         "Content_Score": content_score
+
     }
 
 
