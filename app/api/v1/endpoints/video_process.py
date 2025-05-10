@@ -92,35 +92,19 @@ async def process_video(
             question=question,
             transcript=extracted_text,
         )
-        print("input---------------",extracted_text)
         ps_feedback = problem_solving_feedback(input)
 
-        # if ps_feedback["score"] == "Not available":
-        #     ps_feedback["score"] = 0  # or None or any default you want
-        # else:
-        #     ps_feedback["score"] = int(ps_feedback["score"])
-        print("problem solving feedback---------------",ps_feedback)
-        if isinstance(ps_feedback["score"], dict):
-            ps_score = round(
-                (ps_feedback["score"].get("content_accuracy", 0) * 0.5)
-                + (ps_feedback["score"].get("problem_solving_accuracy", 0) * 0.5)
-            )
+        if ps_feedback["score"] == "Not available":
+            ps_feedback["score"] = 0  # or None or any default you want
         else:
-            ps_score = 0  # fallback if not properly formatted
-
+            ps_feedback["score"] = int(ps_feedback["score"])
 
         # calculate feedback score
-        # feedback_score = FeedbackScore(
-        #     articulation_score=round(feedback["score"]),
-        #     behavioral_score=round(body_feedback["score"]),   
-        #     problem_solving_score=ps_feedback["score"]
-        # )
         feedback_score = FeedbackScore(
             articulation_score=round(feedback["score"]),
-            behavioral_score=round(body_feedback["score"]),
-            problem_solving_score=ps_score
+            behavioral_score=round(body_feedback["score"]),   
+            problem_solving_score=ps_feedback["score"]
         )
-
         feedback_data = FeedbackData(
             articulation_feedback=feedback["feedback"],
             behavioral_feedback=body_feedback["feedback"],
@@ -145,14 +129,10 @@ async def process_video(
                 # "summary": summary,
                 # "annotated_frames_folder": annotated_frames_folder
                 "Articulation": feedback,
-                "Behavioural_Cue": body_feedback,
-                "Problem_Solving": {
-                    "feedback": ps_feedback["feedback"],
-                    "score": ps_score
-                },
-                "Inprep_Score": score,
-                "what_can_i_do_better": overall_feedback,
-                "Content_Score": ps_feedback["score"].get("content_accuracy", 0),
+                "Behavioural Cue": body_feedback,
+                "Problem Solving": ps_feedback,
+                "Inprep Score": score,
+                "what can i do better": overall_feedback
             }       
         }
     except Exception as e:
