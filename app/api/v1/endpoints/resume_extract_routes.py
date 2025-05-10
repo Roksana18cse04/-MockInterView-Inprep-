@@ -11,7 +11,7 @@ resume_router = APIRouter()
 async def extract_resume(file: UploadFile = File(...)):
     """Endpoint to extract and parse resume information"""
     if file.content_type != "application/pdf":
-        raise HTTPException(
+        raise HTTPException( 
             status_code=400,
             detail="Only PDF files are supported"
         )
