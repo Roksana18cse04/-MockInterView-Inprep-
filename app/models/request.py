@@ -36,3 +36,4 @@ class Assessment(BaseModel):
     Behavioural_Cue: FBlock
     Problem_Solving: FBlock
     Inprep_Score: InprepScore
+    Content_Score: float  
