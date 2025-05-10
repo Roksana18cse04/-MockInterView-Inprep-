@@ -22,8 +22,12 @@ import requests
 @router.post("/process-video/")
 async def process_video(
     qid: int = Form(...),
+    interview_id: str = Form(...),
+    questionBank_id: str = Form(...),
+    issummary: bool = Form(...),
     islast: bool = Form(...),
-    question: str = Form(...),
+    question: str = Form(...),  
+    user_id: str = Form(...),
     file: UploadFile = File(...)
 ):
     try:
@@ -127,8 +131,12 @@ async def process_video(
 
         # Return the transcribed text, analysis result, and audio file name for download
         return {
-            "qid": qid,
+            "question_id": qid,
+            "interview_id":interview_id,
+            "questionBank_id": questionBank_id,
+            "user_id": user_id,
             "islast": islast,
+            "isSummary":issummary,
             "video_url": video_url,
             "assessment":{
                 # "audio_filename": temp_audio_filename,
