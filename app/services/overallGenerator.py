@@ -109,51 +109,10 @@ def make_feedbacks_and_scores(data):
             "feedback": problem_feedback,
             "score": problem_score
         },
-        "inprep_score": inprep_score,    
+        "inprep_score": {
+            "total_score":inprep_score
+        },    
         "what can i do better":{
             "overall_feedback": suggestion_feedback,
         } 
     }
-
-# Prompt Builder
-# ---------------------
-# def make_prompt_and_score(data) -> str:
-#     prompt = (
-#         "You are an expert mock interview coach. Below are multiple interview assessments.\n"
-#         "Each includes articulation, behavioral cues, and problem-solving feedback.\n"
-#         "Summarize the candidate’s overall performance, highlighting strengths, weaknesses,\n"
-#         "and suggest 2-3 actionable tips for improvement. Use a professional and constructive tone.\n\n"
-#     )
-#     articulation_sum=0
-#     behavioral_sum=0
-#     problem_solving_sum=0
-#     inprep_sum=0
-#     for i, a in enumerate(data, 1):
-#         prompt += f"Assessment {i}:\n"
-#         prompt += f"- Articulation (Score: {a.Articulation.score}): {a.Articulation.feedback}\n"
-#         prompt += f"- Behavioural Cue (Score: {a.Behavioural_Cue.score}): {a.Behavioural_Cue.feedback}\n"
-#         prompt += f"- Problem Solving (Score: {a.Problem_Solving.score}): {a.Problem_Solving.feedback}\n"
-#         prompt += f"- Inprep Score: {a.Inprep_Score.total_score}\n\n"
-
-#         articulation_sum += a.Articulation.score
-#         behavioral_sum += a.Behavioural_Cue.score
-#         problem_solving_sum += a.Problem_Solving.score
-#         inprep_sum += a.Inprep_Score.total_score
-
-#     prompt += "Now generate a professional and detailed overall feedback summary for this candidate."
-#     avg_articulation = articulation_sum / len(data)
-#     avg_behavioral = behavioral_sum / len(data)
-#     avg_problem_solving = problem_solving_sum / len(data)
-#     avg_inprep = inprep_sum / len(data)
-#     overall_score = (avg_articulation + avg_behavioral + avg_problem_solving + avg_inprep) / 4
-
-#     return {
-#         "prompt": prompt,
-#         "overall_score": overall_score,
-#         "articulation": avg_articulation,
-#         "behavioral cue": avg_behavioral,
-#         "problem solving": avg_problem_solving,
-#         "inprep score": avg_inprep,
-#     }
-
-
