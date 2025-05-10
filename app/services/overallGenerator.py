@@ -110,7 +110,9 @@ def make_feedbacks_and_scores(data):
             "score": problem_score
         },
         "inprep_score": inprep_score,    
-        "what can i do better": suggestion_feedback
+        "what can i do better":{
+            "overall_feedback": suggestion_feedback,
+        } 
     }
 
 # Prompt Builder
