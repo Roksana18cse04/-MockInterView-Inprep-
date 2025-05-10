@@ -117,7 +117,9 @@ def make_feedbacks_and_scores(data):
             "feedback": problem_feedback,
             "score": problem_score
         },
-        "inprep_score": inprep_score,    
+        "inprep_score": {
+            "total_score": inprep_score
+        },   
 
         "what can i do better":{
             "overall_feedback": suggestion_feedback,
