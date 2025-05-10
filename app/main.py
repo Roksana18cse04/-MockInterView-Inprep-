@@ -23,14 +23,14 @@ app.include_router(overall_generator_router, prefix="/api/v1/overall_generator",
 def read_root():
     return {"message": f"Welcome to the {config.PROJECT_NAME} API", "version": config.VERSION}
     
-# Add this at the bottom of your main.py
-if __name__ == "__main__":
-    import uvicorn
-    import os
+# # Add this at the bottom of your main.py
+# if __name__ == "__main__":
+#     import uvicorn
+#     import os
     
-    # Get the port from Render's environment variable, default to 8000 for local development
-    port = int(os.environ.get("PORT", 8000))
+#     # Get the port from Render's environment variable, default to 8000 for local development
+#     port = int(os.environ.get("PORT", 8000))
     
-    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=True)
+#     uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=True)
     
 
