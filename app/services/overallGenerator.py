@@ -121,7 +121,7 @@ def make_feedbacks_and_scores(data):
 
         "what can i do better":{
             "overall_feedback": suggestion_feedback,
-        } 
+        } ,
         "Content_Score": content_score
 
     }
