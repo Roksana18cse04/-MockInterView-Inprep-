@@ -43,5 +43,5 @@ def transcribe_audio_to_text(audio_path: str, model_size: str = "medium"):
     for segment in segments:
         print(f"[{segment.start:.2f} -> {segment.end:.2f}] {segment.text}")
 
-
-    return segments[0].text if segments else ""  # Return the first segment's text or empty string if none found
+    transcript = " ".join(segment.text for segment in segments)
+    return transcript  # Return the first segment's text or empty string if none found

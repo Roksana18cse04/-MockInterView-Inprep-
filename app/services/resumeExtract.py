@@ -90,19 +90,6 @@ async def parse_resume_with_openrouter(text: str) -> Dict[str, Any]:
             * "Language": Language name (e.g., "English")
             * "Proficiency": Proficiency level (e.g., "Fluent", "Intermediate")
         
-        12. EXPERIENCE EXTRACTION:
-        - Extract details about each work experience. Include:
-        * "Company": Company name
-        * "Job title": Position title
-        * "Duration": Employment duration (e.g., "2020-01 to 2022-12")
-        * "Responsibilities": List of responsibilities (e.g., ["Developed software", "Led team"])
-        * "Skills": Skills used (e.g., "Python, Java")
-        * "Achievements": Achievements (e.g., "Improved efficiency by 30%")
-        * "Start date": Start date (e.g., "2020-01")
-        * "End date": End date (e.g., "2022-12") or NULL
-        * "Location": Location (e.g., "New York, USA")
-        * "
-        
         REQUIRED OUTPUT JSON FORMAT:
         {{
             "summary": "Professional summary text here",
@@ -173,6 +160,7 @@ async def parse_resume_with_openrouter(text: str) -> Dict[str, Any]:
             ]
         }}
     """
+
     payload = {
         "model": "openai/gpt-3.5-turbo",
         "messages": [{"role": "user", "content": prompt_template.format(resume_text=text)}],
