@@ -5,19 +5,18 @@ import os
 def generate_ai_feedback(prompt: str) -> str:
     """Generate feedback using an AI model based on the provided prompt."""
     # OpenRouter API URL and your API Key
-    openrouter_api_key = os.getenv("OPENROUTER_API_KEY")  # Set your OpenRouter API key as an environment variable
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # Set your OpenRouter API key as an environment variable
 
     # Step 2: OpenRouter API call
-    url = "https://openrouter.ai/api/v1/chat/completions"
+    url = "https://api.openai.com/v1/chat/completions"
     headers = {
-        "Authorization": f"Bearer {openrouter_api_key}",
+        "Authorization": f"Bearer {OPENAI_API_KEY}",
         "Content-Type": "application/json"
     }
     payload = {
-        "model": "openai/gpt-4-turbo",  
+        "model": "gpt-4",  
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.7,
-        "max_tokens": 300,
         "top_p": 1.0,
         "frequency_penalty": 0.0,
         "presence_penalty": 0.0

@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True) 
 
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # Your OpenAI API key
+
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -73,8 +75,7 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
         str: Generated feedback text
     """
     try:
-        # OpenRouter API URL and your API Key
-        openrouter_api_key = os.getenv("OPENROUTER_API_KEY")  # Set your OpenRouter API key as an environment variable
+        
 
 
         total_score = audio_metrics["total_score"] 
@@ -96,18 +97,18 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             """
         
         # Step 2: OpenRouter API call
-        url = "https://openrouter.ai/api/v1/chat/completions"
+        url = "https://api.openai.com/v1/chat/completions"
         headers = {
-            "Authorization": f"Bearer {openrouter_api_key}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "ai-mock-interview",  # Optional but recommended for OpenRouter analytics
+            "Authorization": f"Bearer {OPENAI_API_KEY}",
+            "Content-Type": "application/json"
         }
         payload = {
-            "model": "meta-llama/llama-3.1-8b-instruct",  # or "anthropic/claude-3-opus-20240229"
-            "messages": [
-                {"role": "user", "content": prompt}
-            ],
-            "temperature": 0.7
+            "model": "gpt-4",  
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.7,
+            "top_p": 1.0,
+            "frequency_penalty": 0.0,
+            "presence_penalty": 0.0
         }
         # Send the request to OpenRouter API
         response = requests.post(url, headers=headers, json=payload,timeout=10)

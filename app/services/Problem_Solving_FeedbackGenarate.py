@@ -8,7 +8,8 @@ from dotenv import load_dotenv
 router = APIRouter()
 load_dotenv(override=True)
 
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+# OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  
 
 class InputData(BaseModel):
     question: str
@@ -26,22 +27,19 @@ def generate_answer(question):
         """
 
     # Define the OpenRouter API URL
-    url = "https://openrouter.ai/api/v1/chat/completions"
-    
-    # Set the headers with Authorization
+    url = "https://api.openai.com/v1/chat/completions"
+
     headers = {
-        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
-        "Content-Type": "application/json",
-        "Referer": "https://your-domain.com"  # Add your actual domain if necessary
+        "Authorization": f"Bearer {OPENAI_API_KEY}",  # Your OpenAI API key, e.g. sk-xxx
+        "Content-Type": "application/json"
     }
-    
-    # Prepare the payload for the request
     payload = {
-        "model": "meta-llama/llama-3.1-8b-instruct",  # Or use "anthropic/claude-3-opus-20240229" if desired
+        "model": "gpt-4",  # Or "gpt-4-turbo", "gpt-3.5-turbo", depending on your access
         "messages": [
             {"role": "user", "content": prompt}
         ],
-        "temperature": 0.7  # Adjust temperature for creativity/accuracy balance
+        "temperature": 0.7,
+        "max_tokens": 500  # Optional: define to limit response length
     }
 
     # Make the API request
@@ -55,29 +53,6 @@ def generate_answer(question):
         return None
 
 def problem_solving_feedback(data: InputData):
-    # Step 1: Build prompt
-    # prompt = f"""
-    #     Analyze this response strictly for relevance to the question. Follow these steps:
-
-    #     1. Relevance Check (MANDATORY FIRST STEP):
-    #     - Question: "{data.question}"
-    #     - Response: "{data.transcript}"
-    #     - If the response doesn't directly address the question, say: 
-    #     "You focused on [X] when the question asked about [Y]. For better answers, [specific corrective action]."
-
-    #     2. Only if relevant:
-    #     - Highlight 1 specific strength ("Your approach to [specific aspect] worked well because...")
-    #     - Suggest 1 concrete improvement ("Next time, consider adding [missing element] like '[example]'")
-    #     - Encourage ("This shows good progress in [skill area]!")
-
-    #     3. Rules:
-    #     - ALWAYS start with relevance judgment
-    #     - Keep to 3 sentences MAX
-    #     - Never use "feedback" or "score"
-    #     - Internally set score: relevance(50%), logic(25%), clarity(15%), completeness(10%).
-    #     - For irrelevant answers, score caps at 40 
-    #     - Never show scoring logic
-    #     """
 
     expected_answer = generate_answer(data.question)
     print(f"Expected Answer--------------: {expected_answer}")
@@ -137,23 +112,32 @@ def problem_solving_feedback(data: InputData):
 
         
         # Step 2: OpenRouter API call
-        url = "https://openrouter.ai/api/v1/chat/completions"
+        url = "https://api.openai.com/v1/chat/completions"
         headers = {
-            "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+            "Authorization": f"Bearer {OPENAI_API_KEY}",
             "Content-Type": "application/json",
             "Referer": "https://your-domain.com"  # if you have a real domain, or just a placeholder
         }
         payload = {
-            "model": "openai/gpt-3.5-turbo",  # or "anthropic/claude-3-opus-20240229"
+            "model": "gpt-4",  # or "anthropic/claude-3-opus-20240229"
             "messages": [
                 {"role": "user", "content": prompt}
             ],
-            "temperature": 0.7
+            "temperature": 0.7,
+            "max_tokens": 300,
         }
 
         try:
             response = requests.post(url, headers=headers, json=payload, timeout=15)
+            response_data = response.json()
             response.raise_for_status()
+            if "error" in response_data:
+                raise ValueError(f"API error: {response_data['error']['message']}")
+
+            try:
+                result = response_data["choices"][0]["message"]["content"]
+            except KeyError:
+                raise ValueError(f"Unexpected response format: {response_data}")
             result = response.json()["choices"][0]["message"]["content"]
             print(f"Raw response problem solving feedback-----------: {result}")
             feedback_json = json.loads(result.encode().decode('unicode_escape').replace('\n', ' ').replace('\\','').strip())

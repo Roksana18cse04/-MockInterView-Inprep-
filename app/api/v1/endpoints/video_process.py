@@ -22,6 +22,10 @@ import requests
 @router.post("/process-video/")
 async def process_video(
     qid: int = Form(...),
+    interview_id: int = Form(...),
+    questionBank_id: int = Form(...),
+    user_id: int = Form(...),
+    isSummary: bool = Form(...),
     islast: bool = Form(...),
     question: str = Form(...),
     file: UploadFile = File(...)
@@ -128,6 +132,10 @@ async def process_video(
         # Return the transcribed text, analysis result, and audio file name for download
         return {
             "qid": qid,
+            "interview_id": interview_id,
+            "questionBank_id": questionBank_id,
+            "user_id": user_id,
+            "isSummary": isSummary,
             "islast": islast,
             "video_url": video_url,
             "assessment":{
