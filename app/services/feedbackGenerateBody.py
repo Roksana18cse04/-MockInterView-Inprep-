@@ -12,6 +12,8 @@ import numpy as np
 # Load environment variables from .env file
 load_dotenv()
 
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # Set your OpenAI API key as an environment variable
+
 # Set up logging
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -332,31 +334,23 @@ class BodyAnalysisService:
             The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence only one paragraph.
             """
 
-            # OpenRouter API URL and your API Key
-            openrouter_api_key = os.getenv("OPENROUTER_API_KEY")  # Set your OpenRouter API key as an environment variable
-
-            if not openrouter_api_key:
-                raise ValueError("OPENROUTER_API_KEY environment variable is not set.")
-            
-            # Prepare headers for the API request
+            url = "https://api.openai.com/v1/chat/completions"
             headers = {
-                "Authorization": f"Bearer {openrouter_api_key}",
+                "Authorization": f"Bearer {OPENAI_API_KEY}",
                 "Content-Type": "application/json",
-                "HTTP-Referer": "ai-powered-mock-interview",  # Optional but recommended for OpenRouter analytics
+                "Referer": "https://your-domain.com"  # if you have a real domain, or just a placeholder
             }
-
-            # Prepare the data for the request
             payload = {
-                "model": "meta-llama/llama-3.1-8b-instruct", # oranthropic/claude-3-opus-20240229"
+                "model": "gpt-4",  # or "anthropic/claude-3-opus-20240229"
                 "messages": [
                     {"role": "user", "content": prompt}
                 ],
-                "temperature": 0.7
+                "temperature": 0.7,
+                "max_tokens": 200,
             }
 
-            # Make the API call
-            url = "https://openrouter.ai/api/v1/chat/completions"
             response = requests.post(url, headers=headers, json=payload, timeout=10)
+
             response.raise_for_status()
             response_json = response.json()
             if "choices" in response_json and len(response_json["choices"]) > 0:

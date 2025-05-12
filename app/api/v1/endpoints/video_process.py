@@ -22,12 +22,12 @@ import requests
 @router.post("/process-video/")
 async def process_video(
     qid: int = Form(...),
-    interview_id: str = Form(...),
-    questionBank_id: str = Form(...),
-    issummary: bool = Form(...),
+    interview_id: int = Form(...),
+    questionBank_id: int = Form(...),
+    user_id: int = Form(...),
+    isSummary: bool = Form(...),
     islast: bool = Form(...),
-    question: str = Form(...),  
-    user_id: str = Form(...),
+    question: str = Form(...),
     file: UploadFile = File(...)
 ):
     try:
@@ -92,19 +92,35 @@ async def process_video(
             question=question,
             transcript=extracted_text,
         )
+        print("input---------------",extracted_text)
         ps_feedback = problem_solving_feedback(input)
 
-        if ps_feedback["score"] == "Not available":
-            ps_feedback["score"] = 0  # or None or any default you want
+        # if ps_feedback["score"] == "Not available":
+        #     ps_feedback["score"] = 0  # or None or any default you want
+        # else:
+        #     ps_feedback["score"] = int(ps_feedback["score"])
+        print("problem solving feedback---------------",ps_feedback)
+        if isinstance(ps_feedback["score"], dict):
+            ps_score = round(
+                (ps_feedback["score"].get("content_accuracy", 0) * 0.5)
+                + (ps_feedback["score"].get("problem_solving_accuracy", 0) * 0.5)
+            )
         else:
-            ps_feedback["score"] = int(ps_feedback["score"])
+            ps_score = 0  # fallback if not properly formatted
+
 
         # calculate feedback score
+        # feedback_score = FeedbackScore(
+        #     articulation_score=round(feedback["score"]),
+        #     behavioral_score=round(body_feedback["score"]),   
+        #     problem_solving_score=ps_feedback["score"]
+        # )
         feedback_score = FeedbackScore(
             articulation_score=round(feedback["score"]),
-            behavioral_score=round(body_feedback["score"]),   
-            problem_solving_score=ps_feedback["score"]
+            behavioral_score=round(body_feedback["score"]),
+            problem_solving_score=ps_score
         )
+
         feedback_data = FeedbackData(
             articulation_feedback=feedback["feedback"],
             behavioral_feedback=body_feedback["feedback"],
@@ -115,24 +131,23 @@ async def process_video(
 
         # Return the transcribed text, analysis result, and audio file name for download
         return {
-            "question_id": qid,
-            "interview_id":interview_id,
+            "qid": qid,
+            "interview_id": interview_id,
             "questionBank_id": questionBank_id,
             "user_id": user_id,
+            "isSummary": isSummary,
             "islast": islast,
-            "isSummary":issummary,
             "video_url": video_url,
             "assessment":{
-                # "audio_filename": temp_audio_filename,
-                # "transcribed_text": extracted_text,
-                # "analysis_csv": csv_path,
-                # "summary": summary,
-                # "annotated_frames_folder": annotated_frames_folder
                 "Articulation": feedback,
-                "Behavioural Cue": body_feedback,
-                "Problem Solving": ps_feedback,
-                "Inprep Score": score,
-                "what can i do better": overall_feedback
+                "Behavioural_Cue": body_feedback,
+                "Problem_Solving": {
+                    "feedback": ps_feedback["feedback"],
+                    "score": ps_score
+                },
+                "Inprep_Score": score,
+                "what_can_i_do_better": overall_feedback,
+                "Content_Score": ps_feedback["score"].get("content_accuracy", 0),
             }       
         }
     except Exception as e:
