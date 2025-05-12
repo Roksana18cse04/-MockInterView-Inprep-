@@ -8,7 +8,8 @@ from dotenv import load_dotenv
 router = APIRouter()
 
 load_dotenv()
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+# GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # Your OpenAI API key
 
 @router.post("/generate-questions")
 def generate_questions(topic: str):
@@ -26,12 +27,13 @@ def generate_questions(topic: str):
 
 
     headers = {
-        "Authorization": f"Bearer {GROQ_API_KEY}",
+        "Authorization": f"Bearer {OPENAI_API_KEY}",
         "Content-Type": "application/json"
     }
 
     body = {
-        "model":"llama3-70b-8192",
+        "model":"gpt-4",
+        "temperature": 0.7,
         "messages": [
             {"role": "system", "content": "You are an expert career assistant."},
             {"role": "user", "content": prompt}
@@ -41,7 +43,7 @@ def generate_questions(topic: str):
     }
 
     response = requests.post(
-        "https://api.groq.com/openai/v1/chat/completions",
+        "https://api.openai.com/v1/chat/completions",
         headers=headers,
         json=body
     )
