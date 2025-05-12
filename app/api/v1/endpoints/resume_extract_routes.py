@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from io import BytesIO
 import os
 from typing import Dict, Any
-from app.services.resumeExtract import extract_text_from_resume, parse_resume_with_openrouter
+from app.services.resumeExtract import extract_text_from_resume, parse_resume_with_openAI
 
 resume_router = APIRouter()
 
@@ -27,7 +27,7 @@ async def extract_resume(file: UploadFile = File(...)):
         resume_text = extract_text_from_resume(pdf_file)
 
         # Parse with OpenRouter
-        parsed_data = await parse_resume_with_openrouter(resume_text)
+        parsed_data = await parse_resume_with_openAI(resume_text)
         print(parsed_data)
         return JSONResponse(content=parsed_data)
 

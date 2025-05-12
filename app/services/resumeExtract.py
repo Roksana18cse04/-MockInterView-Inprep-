@@ -1,8 +1,10 @@
 from fastapi import HTTPException
 import pdfplumber
-import httpx
 import os
 import json
+import re
+import openai
+import requests
 from io import BytesIO
 from typing import Optional, Dict, Any
 from dotenv import load_dotenv
@@ -10,8 +12,11 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True) 
 # Configuration
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+
+# Initialize OpenAI client
+openai.api_key = OPENAI_API_KEY
 
 def extract_text_from_resume(pdf_file: BytesIO) -> str:
     """Extract text from PDF using pdfplumber"""
@@ -23,13 +28,55 @@ def extract_text_from_resume(pdf_file: BytesIO) -> str:
             return text
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"PDF processing failed: {str(e)}")
+def normalize_resume_json(data: dict) -> dict:
+    """Ensure missing fields are null or empty list as appropriate."""
+    # Define expected fields and their types
+    expected = {
+        "summary": None,
+        "name": None,
+        "Date Of Birth": None,
+        "email": None,
+        "git-hub": None,
+        "phone": None,
+        "address": {
+            "street": None,
+            "city": None,
+            "state": None,
+            "postal_code": None,
+            "country": None
+        },
+        "linkedIn": None,
+        "technical_skills": [],
+        "soft_skills": [],
+        "projects": [],
+        "education": [],
+        "experience": [],
+        "languages": [],
+        "certifications": [],
+        "training": []
+    }
 
-async def parse_resume_with_openrouter(text: str) -> Dict[str, Any]:
-    """Send resume text to OpenRouter API for structured extraction"""
+    def fill_defaults(obj, template):
+        for k, v in template.items():
+            if k not in obj or obj[k] in ("N/A", "NA", "", None):
+                obj[k] = [] if isinstance(v, list) else (None if v is None or isinstance(v, dict) else v)
+            elif isinstance(v, dict):
+                obj[k] = fill_defaults(obj.get(k, {}), v)
+        return obj
+
+    return fill_defaults(data, expected)
+async def parse_resume_with_openAI(text: str) -> Dict[str, Any]:
+    """Send resume text to OpenAI API for structured extraction."""
     headers = {
-        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Authorization": f"Bearer {OPENAI_API_KEY}",
         "Content-Type": "application/json"
     }
+
+    # Define the max token limit based on your available credits
+    MAX_TOKENS = 2000
+
+    # OpenAI Chat API endpoint
+    url = "https://api.openai.com/v1/chat/completions"
     
     # Prompt template
     prompt_template = """
@@ -162,40 +209,80 @@ async def parse_resume_with_openrouter(text: str) -> Dict[str, Any]:
     """
 
     payload = {
-        "model": "openai/gpt-3.5-turbo",
+        "model": "gpt-4",  # Specify GPT-4 model
         "messages": [{"role": "user", "content": prompt_template.format(resume_text=text)}],
-        "response_format": {"type": "json_object"}
+        "max_tokens": MAX_TOKENS  # Limit tokens to avoid exceeding the token budget
     }
 
+     # Make the API request
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(OPENROUTER_API_URL, json=payload, headers=headers)
-            response.raise_for_status()
+        response = requests.post(url, headers=headers, json=payload, timeout=50)
+        response.raise_for_status()
+        result = response.json()["choices"][0]["message"]["content"]
+        if not result or not result.strip():
+            print("OpenAI API returned empty content:", result)
+            raise HTTPException(status_code=500, detail="OpenAI API returned empty content.")
+        try:
+            parsed_data = extract_json_from_response(result)
+            normalized_data = normalize_resume_json(parsed_data)
+            return normalized_data
+        except Exception as e:
+            print("OpenAI raw response:", result)  # For debugging
+            raise HTTPException(status_code=500, detail=f"Error decoding JSON: {str(e)}")
+    except requests.exceptions.RequestException as e:
+        print(f"Error making request: {e}")
+        raise HTTPException(status_code=500, detail=f"Error making request: {str(e)}")
 
-            # Get the response JSON
-            response_data = response.json()
-            
-            # Extract the content which should be a JSON string
-            content = response_data["choices"][0]["message"]["content"]
-            
-            try:
-                # Parse the JSON content directly
-                parsed_data = json.loads(content)
-                return parsed_data
-            except json.JSONDecodeError as e:
-                # If parsing fails, try to clean the content
-                try:
-                    # Remove extra backslashes and newlines
-                    cleaned_content = content.replace('\\"', '"').replace('\\n', '')
-                    parsed_data = json.loads(cleaned_content)
-                    return parsed_data
-                except json.JSONDecodeError:
-                    raise HTTPException(
-                        status_code=500,
-                        detail=f"Failed to parse JSON response from OpenRouter: {str(e)}. Content: {content}"
-                    )
+def extract_json_from_response(response_text: str) -> dict:
+    """
+    Extract the first JSON object found in a string and parse it.
+    """
+    # Remove markdown code block markers if present
+    response_text = response_text.strip()
+    response_text = re.sub(r"^```(json)?", "", response_text, flags=re.IGNORECASE).strip()
+    response_text = re.sub(r"```$", "", response_text).strip()
+    # Find the first { and last }
+    start = response_text.find("{")
+    end = response_text.rfind("}")
+    if start == -1 or end == -1 or end <= start:
+        raise ValueError("No JSON object found in response.")
+    json_str = response_text[start:end+1]
+    return json.loads(json_str)
 
-    except httpx.HTTPStatusError as e:
-        raise HTTPException(status_code=502, detail=f"OpenRouter API error: {e.response.text}")
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"API connection failed: {str(e)}")
+def normalize_resume_json(data: dict) -> dict:
+    """Ensure missing fields are null or empty list as appropriate."""
+    # Define expected fields and their types
+    expected = {
+        "summary": None,
+        "name": None,
+        "Date Of Birth": None,
+        "email": None,
+        "git-hub": None,
+        "phone": None,
+        "address": {
+            "street": None,
+            "city": None,
+            "state": None,
+            "postal_code": None,
+            "country": None
+        },
+        "linkedIn": None,
+        "technical_skills": [],
+        "soft_skills": [],
+        "projects": [],
+        "education": [],
+        "experience": [],
+        "languages": [],
+        "certifications": [],
+        "training": []
+    }
+
+    def fill_defaults(obj, template):
+        for k, v in template.items():
+            if k not in obj or obj[k] in ("N/A", "NA", "", None):
+                obj[k] = [] if isinstance(v, list) else (None if v is None or isinstance(v, dict) else v)
+            elif isinstance(v, dict):
+                obj[k] = fill_defaults(obj.get(k, {}), v)
+        return obj
+
+    return fill_defaults(data, expected)

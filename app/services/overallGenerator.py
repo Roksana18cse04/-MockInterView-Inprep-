@@ -23,19 +23,9 @@ def generate_ai_feedback(prompt: str) -> str:
     }
 
     response = requests.post(url, headers=headers, json=payload)
-    try:
-        response.raise_for_status()
-        data = response.json()
-        if "choices" not in data:
-            raise ValueError(f"Unexpected API response format: {data}")
-        return data["choices"][0]["message"]["content"]
-    except requests.exceptions.RequestException as e:
-        print("HTTP error:", e)
-        print("Response:", response.text)
-        raise
-    except Exception as e:
-        print("Parsing error:", e)
-        raise
+    response.raise_for_status()  # Raise an error for bad responses
+
+    return response.json()["choices"][0]["message"]["content"]
 
 # Generate prompt for each section
 # --------------------------------------------------
@@ -71,8 +61,8 @@ def make_feedbacks_and_scores(data):
 
     # Build prompts (no scores)
     articulation_prompt = build_section_prompt("Articulation", articulation_feedbacks)
-    behavioural_prompt = build_section_prompt("Behavioural_Cue", behavioural_feedbacks)
-    problem_prompt = build_section_prompt("Problem_Solving", problem_feedbacks)
+    behavioural_prompt = build_section_prompt("Behavioural Cue", behavioural_feedbacks)
+    problem_prompt = build_section_prompt("Problem Solving", problem_feedbacks)
 
     # calculate average scores
     articulation_score=round(sum(a.Articulation.score for a in data) / len(data) )
@@ -80,7 +70,6 @@ def make_feedbacks_and_scores(data):
     problem_score=round( sum(a.Problem_Solving.score for a in data) / len(data) )
     inprep_score=round( sum(a.Inprep_Score.total_score for a in data) / len(data) )
     overall_score=round( (articulation_score+ behavioural_score+ problem_score+inprep_score) / 4 )
-    content_score=round( sum(a.Content_Score for a in data) / len(data) )
 
     # generate AI feedbacks
     articulation_feedback= generate_ai_feedback(articulation_prompt)
@@ -88,20 +77,21 @@ def make_feedbacks_and_scores(data):
     problem_feedback= generate_ai_feedback(problem_prompt)
     
     # Generate overall feedback summary
-    suggestion_prompt = f"""
-        You are an Intelligent Interviewer. Generate concise, friendly, and constructive feedback for a mock interview candidate based on their performance in three areas: 
+    suggestion_prompt = (
+        """
+        you are an Intelligent Interviewer. Generate concise, friendly, and constructive feedback for a mock interview candidate based on their performance in three areas: 
         articulation, behavioral skills, and problem-solving.
             Articulation Feedback: {articulation_feedback}
-            Behavioral Feedback: {behavioural_feedback}
+            Behavioral Feedback: {behavioral_feedback}
             Problem-Solving Feedback: {problem_feedback}
         Start with encouragement (acknowledge a strength or effort).
         Highlight 1-2 key areas for improvement (specific and actionable).
         Offer a practical suggestion for each area.
-        End on a motivating note.
+        End on a motivating note .
         Do not use headers like 'Here is a summary or feedback'.
-        The feedback should be short, unique, and beautifully representative with a motivational tone in only 3 or 4 sentences.
+        The feedback should be short, unique, and beautifully representative with a motivational tone only 3 or 4 sentence.
         """
-
+    )
     suggestion_feedback = generate_ai_feedback(suggestion_prompt)
     
     return {
@@ -110,17 +100,18 @@ def make_feedbacks_and_scores(data):
             "feedback": articulation_feedback,
             "score": articulation_score
         },
-        "behavioural_cue": {
+        "behavioural cue": {
             "feedback": behavioural_feedback,
             "score": behavioural_score
         },
-        "problem_solving": {
+        "problem solving": {
             "feedback": problem_feedback,
             "score": problem_score
         },
-        "inprep_score": inprep_score,    
-        "what_can_i_do_better": suggestion_feedback,
-        "Content_Score": content_score
+        "inprep_score": {
+            "total_score":inprep_score
+        },    
+        "what can i do better":{
+            "overall_feedback": suggestion_feedback,
+        } 
     }
-
-

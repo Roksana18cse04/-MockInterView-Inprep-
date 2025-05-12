@@ -25,7 +25,6 @@ def generate_questions(topic: str):
         No extra explanation or formatting.
         """
 
-
     headers = {
         "Authorization": f"Bearer {OPENAI_API_KEY}",
         "Content-Type": "application/json"
@@ -58,4 +57,3 @@ def generate_questions(topic: str):
     
     print(questions_cleaned)
     return {"questions": questions_cleaned}
-
