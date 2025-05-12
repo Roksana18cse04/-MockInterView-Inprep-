@@ -139,11 +139,6 @@ async def process_video(
             "islast": islast,
             "video_url": video_url,
             "assessment":{
-                # "audio_filename": temp_audio_filename,
-                # "transcribed_text": extracted_text,
-                # "analysis_csv": csv_path,
-                # "summary": summary,
-                # "annotated_frames_folder": annotated_frames_folder
                 "Articulation": feedback,
                 "Behavioural_Cue": body_feedback,
                 "Problem_Solving": {
