@@ -15,6 +15,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # Your OpenAI API key
 def generate_questions(topic: str):
     prompt = f"""
         Generate interview questions based on the topic: "{topic}".
+        The topic also includes a number indicating how many questions to generate (e.g., "3" in "python developer, 3 analytical").
         For each question, estimate an appropriate time limit in seconds based on complexity.
         Return the result as a valid Python list of dictionaries like:
         [
@@ -22,8 +23,10 @@ def generate_questions(topic: str):
             {{"question": "Question 2?", "time_limit": 180}},
             ...
         ]
+        The number of questions should match the number provided in the topic description (e.g., if the topic is "python developer, 3", generate 3 questions).
         No extra explanation or formatting.
         """
+
 
     headers = {
         "Authorization": f"Bearer {OPENAI_API_KEY}",
