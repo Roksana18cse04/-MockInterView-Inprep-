@@ -78,6 +78,7 @@ numba
 numpy
 opencv-contrib-python
 opencv-python
+openai
 opt_einsum
 optree
 packaging
