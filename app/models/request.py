@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional
 class InputData(BaseModel):
     question: str
     transcript: str
+    expected_answer: Optional[str] = None
     
 class Config:
     schema_extra = {

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from typing import Optional
 from fastapi.responses import FileResponse
 import os
 import uuid
@@ -28,6 +29,7 @@ async def process_video(
     isSummary: bool = Form(...),
     islast: bool = Form(...),
     question: str = Form(...),
+    expected_answer: str | None = Form(None),
     file: UploadFile = File(...)
 ):
     try:
@@ -88,9 +90,13 @@ async def process_video(
         os.remove(temp_video_path)
 
         # problem solving feedback
+        if not expected_answer or expected_answer.strip().lower() == "string" or expected_answer.strip() == "":
+            expected_answer = None
+
         input=InputData(
             question=question,
             transcript=extracted_text,
+            expected_answer=expected_answer
         )
         print("input---------------",extracted_text)
         ps_feedback = problem_solving_feedback(input)
