@@ -9,8 +9,8 @@ from app.models.request import FeedbackData,FeedbackScore
 router = APIRouter()
 load_dotenv(override=True)
 
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"  # Adjust the URL based on OpenRouter API docs
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_API_URL = "https://api.openai.com/v1/chat/completions"  # Adjust the URL based on OpenRouter API docs
 
 # Define OpenRouter API endpoint and your API key
 
@@ -38,12 +38,12 @@ def generate_overall_feedback(data: FeedbackData):
 
     # Send request to OpenRouter API
     headers = {
-        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Authorization": f"Bearer {OPENAI_API_KEY}",
         "Content-Type": "application/json"
     }
 
     payload = {
-        "model": "openai/gpt-3.5-turbo",  # Adjust the model name if necessary
+        "model": "gpt-4",  # Adjust the model name if necessary
         "messages": [
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": prompt}
@@ -52,7 +52,7 @@ def generate_overall_feedback(data: FeedbackData):
         "temperature": 0.7
     }
 
-    response = requests.post(OPENROUTER_API_URL, headers=headers, json=payload, timeout=10)
+    response = requests.post(OPENAI_API_URL, headers=headers, json=payload, timeout=10)
 
     # Parse the response and return the overall feedback
     if response.status_code == 200:
