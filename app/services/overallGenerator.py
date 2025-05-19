@@ -111,7 +111,10 @@ def make_feedbacks_and_scores(data):
         "inprep_score": {
             "total_score":inprep_score
         },    
-        "what can i do better":{
+        "what_can_i_do_better":{
             "overall_feedback": suggestion_feedback,
-        } 
+        } ,
+        "Content_Score": {
+            "content_accuracy":problem_score.get("content_accuracy", 0),
+        }
     }
