@@ -68,58 +68,58 @@ def problem_solving_feedback(data: InputData):
         }
     else:
         prompt = f"""
-            You are an expert interviewer evaluating a candidate's answer in a mock technical interview.
+        You are an expert interviewer evaluating a candidate's answer in a mock technical interview.
 
-            ### Step 1: Relevance Check (MANDATORY FIRST STEP)
-            - Question: "{data.question}"
-            - Candidate Response: "{data.transcript}"
+        ### Step 1: Relevance Check (MANDATORY FIRST STEP)
+        - Question: "{data.question}"
+        - Candidate Response: "{data.transcript}"
 
-            If the response does **not** directly answer the question:
-            - Say: "You focused on [X] when the question asked about [Y]. For better answers, [suggest correction]."
-            - Then output ONLY this JSON (do not explain anything else):
+        If the response does **not** directly answer the question:
+        - Say: "You focused on [X] when the question asked about [Y]. For better answers, [suggest correction]."
+        - Then output ONLY this JSON (do not explain anything else):
 
-            {{
-            "feedback": "The answer was not relevant enough to evaluate problem solving.",
-            "score": {{
-                "content_accuracy": 0,
-                "problem_solving_accuracy": 0
-            }}
-            }}
+        {{
+        "feedback": "The answer was not relevant enough to evaluate problem solving.",
+        "score": {{
+            "content_accuracy": 0,
+            "problem_solving_accuracy": 0
+        }}
+        }}
 
-            If the response **is** relevant, continue to Step 2.
+        If the response **is** relevant, continue to Step 2.
 
-            ---
+        ---
 
-            ### Step 2: Evaluate Against Expected Answer
-            - Expected Answer: "{expected_answer}"
+        ### Step 2: Evaluate Against Expected Answer
+        - Expected Answer: "{expected_answer}"
 
-            1. **"content_accuracy" (0–100)**:
-            - Is the answer factually correct and complete?
-            - Does it include key concepts from the expected answer?
+        1. **"content_accuracy" (0–100)**:
+        - Is the answer factually correct and complete?
+        - Does it include key concepts from the expected answer?
 
-            2. **"problem_solving_accuracy" (0–100)**:
-            - Is the reasoning structured and logical?
-            - Does the candidate solve the problem step-by-step?
+        2. **"problem_solving_accuracy" (0–100)**:
+        - Is the reasoning structured and logical?
+        - Does the candidate solve the problem step-by-step?
 
-            3. **"feedback" (short paragraph)**:
-            - Explain what the candidate did well and where they can improve.
-            - Speak directly to the candidate (e.g., “You explained...”, “You could improve by...”)
-            - Focus ONLY on logical reasoning — avoid comments about grammar, language, or personality.
-            - Limit to 3–4 sentences.
+        3. **"feedback" (short paragraph)**:
+        - Explain what the candidate did well and where they can improve.
+        - Speak directly to the candidate (e.g., “You explained...”, “You could improve by...”)
+        - Focus ONLY on logical reasoning — avoid comments about grammar, language, or personality.
+        - Limit to 3–4 sentences.
 
-            ---
+        ---
 
-            ### Output Format (MANDATORY)
-            Respond **only** with valid JSON using the format below — no bullet points, text, or markdown before or after:
+        ### Output Format (MANDATORY)
+        Respond **only** with valid JSON using the format below — no bullet points, text, or markdown before or after:
 
-            ```json
-            {{
-            "feedback": "Your answer was clear and structured.",
-            "score": {{
-                "content_accuracy": 85,
-                "problem_solving_accuracy": 90
-            }}
-            }}
+        ```json
+        {{
+        "feedback": "Your answer was clear and structured.",
+        "score": {{
+            "content_accuracy": 85,
+            "problem_solving_accuracy": 90
+        }}
+        }}
 
             """
 
