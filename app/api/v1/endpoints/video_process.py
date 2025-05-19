@@ -110,7 +110,6 @@ async def process_video(
                 (ps_feedback["score"].get("content_accuracy", 0) * 0.5)
                 + (ps_feedback["score"].get("problem_solving_accuracy", 0) * 0.5)
             )
-            print("ps_score---------------",ps_feedback["score"].get("problem_solving_accuracy", 0))
         else:
             ps_score = 0  # fallback if not properly formatted
 

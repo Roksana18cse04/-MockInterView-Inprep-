@@ -70,54 +70,57 @@ def problem_solving_feedback(data: InputData):
         prompt = f"""
             You are an expert interviewer evaluating a candidate's answer in a mock technical interview.
 
-            Step 1: Relevance Check (MANDATORY FIRST STEP)
+            ### Step 1: Relevance Check (MANDATORY FIRST STEP)
             - Question: "{data.question}"
-            - Response: "{data.transcript}"
+            - Candidate Response: "{data.transcript}"
 
-            If the response does not directly answer the question:
+            If the response does **not** directly answer the question:
             - Say: "You focused on [X] when the question asked about [Y]. For better answers, [suggest correction]."
-            - Set:
+            - Then output ONLY this JSON (do not explain anything else):
+
             {{
-                "feedback": ""The answer was not relevant enough to evaluate problem solving."",
-                "score": {{
-                    "content_accuracy": 0,
-                    "problem_solving_accuracy": 0
-                }}
+            "feedback": "The answer was not relevant enough to evaluate problem solving.",
+            "score": {{
+                "content_accuracy": 0,
+                "problem_solving_accuracy": 0
             }}
-            - Output only the JSON result in the format described below.
+            }}
 
-            Otherwise, if the response is relevant, continue:
+            If the response **is** relevant, continue to Step 2.
 
-            Step 2: Evaluate Against Expected Answer
+            ---
+
+            ### Step 2: Evaluate Against Expected Answer
             - Expected Answer: "{expected_answer}"
 
-            1. "content_accuracy" (0–100):
-            - How factually correct and complete is the answer?
-            - Does it include the key concepts from the expected answer without major errors or omissions?
+            1. **"content_accuracy" (0–100)**:
+            - Is the answer factually correct and complete?
+            - Does it include key concepts from the expected answer?
 
-            2. "problem_solving_accuracy" (0–100):
-            - How well does the answer demonstrate structured, logical reasoning?
-            - Is the candidate thinking clearly and solving the problem step by step?
+            2. **"problem_solving_accuracy" (0–100)**:
+            - Is the reasoning structured and logical?
+            - Does the candidate solve the problem step-by-step?
 
-            3. "problem_solving_feedback" (3–4 sentences max):
+            3. **"feedback" (short paragraph)**:
             - Explain what the candidate did well and where they can improve.
-            - Focus only on their problem-solving skill — do not mention grammar or style.
+            - Speak directly to the candidate (e.g., “You explained...”, “You could improve by...”)
+            - Focus ONLY on logical reasoning — avoid comments about grammar, language, or personality.
+            - Limit to 3–4 sentences.
 
-            Output your evaluation strictly follow in this **JSON format only** :
+            ---
 
+            ### Output Format (MANDATORY)
+            Respond **only** with valid JSON using the format below — no bullet points, text, or markdown before or after:
+
+            ```json
             {{
-                "feedback": "<short paragraph>",
-                "score": {{
-                    "content_accuracy": <0–100>,
-                    "problem_solving_accuracy": <0–100>
-                }}
+            "feedback": "Your answer was clear and structured.",
+            "score": {{
+                "content_accuracy": 85,
+                "problem_solving_accuracy": 90
             }}
-            "problem_solving_feedback": (3–4 sentences max):
-            - Speak **directly** to the candidate using “you” (e.g., “You explained...”, “You could improve by...”)
-            - Focus on logical reasoning and structure.
-            - Do not mention background, experience, grammar, or personal style.
-            - Give structured feedback. Respond ONLY in valid JSON with keys: 'feedback' and 'score'.
-            - Do not include any other text or explanations.
+            }}
+
             """
 
         
