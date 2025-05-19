@@ -12,16 +12,16 @@ app = FastAPI(
     root_path="/in-prep",
 )
 
-# 👇 List the frontend origins you want to allow
-origins = [
-    "http://localhost:5173",  # Vite default
-    "http://127.0.0.1:5173",  # Also safe to add this
-]
+# # 👇 List the frontend origins you want to allow
+# origins = [
+#     "http://localhost:5173",  # Vite default
+#     "http://127.0.0.1:5173",  # Also safe to add this
+# ]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins, 
-    #allow_origins=["*"],# 👈 Only allow these origins
+    # allow_origins=origins, 
+    allow_origins=["*"],           # 👈 Only allow these origins
     allow_credentials=True,
     allow_methods=["*"],            # 👈 Allow all HTTP methods (GET, POST, etc.)
     allow_headers=["*"],            # 👈 Allow all headers
