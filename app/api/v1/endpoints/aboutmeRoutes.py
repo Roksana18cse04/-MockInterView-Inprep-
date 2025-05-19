@@ -1,8 +1,5 @@
 from fastapi import APIRouter, HTTPException, Body
 from typing import Dict, Any
-
-from app.models.request import ResumeData
-
 from app.services.aboutme import generate_about_me
 
 router = APIRouter()
