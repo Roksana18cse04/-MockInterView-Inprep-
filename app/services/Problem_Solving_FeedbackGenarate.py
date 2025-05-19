@@ -52,6 +52,14 @@ def generate_answer(question):
         print(f"Error making request: {e}")
         return None
 
+import re
+def extract_json(text):
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    if match:
+        return match.group(0)
+    return None
+
+
 def problem_solving_feedback(data: InputData):
 
     if data.expected_answer is not None:
@@ -68,60 +76,61 @@ def problem_solving_feedback(data: InputData):
         }
     else:
         prompt = f"""
-        You are an expert interviewer evaluating a candidate's answer in a mock technical interview.
+            You are an expert interviewer evaluating a candidate's answer in a mock technical interview.
 
-        ### Step 1: Relevance Check (MANDATORY FIRST STEP)
-        - Question: "{data.question}"
-        - Candidate Response: "{data.transcript}"
+            ### Step 1: Relevance Check (MANDATORY FIRST STEP)
+            - Question: "{data.question}"
+            - Candidate Response: "{data.transcript}"
 
-        If the response does **not** directly answer the question:
-        - Say: "You focused on [X] when the question asked about [Y]. For better answers, [suggest correction]."
-        - Then output ONLY this JSON (do not explain anything else):
+            If the response does **not** directly answer the question:
+            - Say: "You focused on [X] when the question asked about [Y]. For better answers, [suggest correction]."
+            - Then output ONLY this JSON (do not explain anything else):
 
-        {{
-        "feedback": "The answer was not relevant enough to evaluate problem solving.",
-        "score": {{
-            "content_accuracy": 0,
-            "problem_solving_accuracy": 0
-        }}
-        }}
+            {{
+            "feedback": "The answer was not relevant enough to evaluate problem solving.",
+            "score": {{
+                "content_accuracy": 0,
+                "problem_solving_accuracy": 0
+            }}
+            }}
 
-        If the response **is** relevant, continue to Step 2.
+            If the response **is** relevant, continue to Step 2.
 
-        ---
+            ---
 
-        ### Step 2: Evaluate Against Expected Answer
-        - Expected Answer: "{expected_answer}"
+            ### Step 2: Evaluate Against Expected Answer
+            - Expected Answer: "{expected_answer}"
 
-        1. **"content_accuracy" (0–100)**:
-        - Is the answer factually correct and complete?
-        - Does it include key concepts from the expected answer?
+            1. **"content_accuracy" (0–100)**:
+            - Is the answer factually correct and complete?
+            - Does it include key concepts from the expected answer?
 
-        2. **"problem_solving_accuracy" (0–100)**:
-        - Is the reasoning structured and logical?
-        - Does the candidate solve the problem step-by-step?
+            2. **"problem_solving_accuracy" (0–100)**:
+            - Is the reasoning structured and logical?
+            - Does the candidate solve the problem step-by-step?
 
-        3. **"feedback" (short paragraph)**:
-        - Explain what the candidate did well and where they can improve.
-        - Speak directly to the candidate (e.g., “You explained...”, “You could improve by...”)
-        - Focus ONLY on logical reasoning — avoid comments about grammar, language, or personality.
-        - Limit to 3–4 sentences.
+            3. **"feedback" (short paragraph)**:
+            - Explain what the candidate did well and where they can improve.
+            - Speak directly to the candidate (e.g., “You explained...”, “You could improve by...”)
+            - Focus ONLY on logical reasoning — avoid comments about grammar, language, or personality.
+            - Limit to 3–4 sentences.
 
-        ---
+            ---
 
-        ### Output Format (MANDATORY)
-        Respond **only** with valid JSON using the format below — no bullet points, text, or markdown before or after:
+            IMPORTANT:
+            Respond ONLY with valid JSON.
+            Do not include any explanation, commentary, or formatting outside of the JSON block.
 
-        ```json
-        {{
-        "feedback": "Your answer was clear and structured.",
-        "score": {{
-            "content_accuracy": 85,
-            "problem_solving_accuracy": 90
-        }}
-        }}
-
+            Example format:
+            {{
+            "feedback": "Your response was clear and relevant.",
+            "score": {{
+                "content_accuracy": 90,
+                "problem_solving_accuracy": 85
+            }}
+            }}
             """
+
 
         
         # Step 2: OpenRouter API call
@@ -142,24 +151,40 @@ def problem_solving_feedback(data: InputData):
 
         try:
             response = requests.post(url, headers=headers, json=payload, timeout=15)
-            response_data = response.json()
             response.raise_for_status()
+            response_data = response.json()
+
             if "error" in response_data:
                 raise ValueError(f"API error: {response_data['error']['message']}")
 
-            try:
-                result = response_data["choices"][0]["message"]["content"]
-            except KeyError:
-                raise ValueError(f"Unexpected response format: {response_data}")
-            result = response.json()["choices"][0]["message"]["content"]
+            result = response_data["choices"][0]["message"]["content"]
             print(f"Raw response problem solving feedback-----------: {result}")
-            feedback_json = json.loads(result.encode().decode('unicode_escape').replace('\n', ' ').replace('\\','').strip())
+
+            json_string = extract_json(result)
+            if not json_string:
+                raise ValueError("No JSON found in response")
+
+            feedback_json = json.loads(json_string)
             return feedback_json
 
         except requests.exceptions.RequestException as e:
             print(f"Request error: {e}")
-            return {"feedback": "LLM request failed.", "score": "Not available"}
-        except json.JSONDecodeError:
+            return {
+                "feedback": "LLM request failed.",
+                "score": {
+                    "content_accuracy": 0,
+                    "problem_solving_accuracy": 0
+                }
+            }
+
+        except (json.JSONDecodeError, ValueError) as e:
             print(f"JSON decode error. Raw response: {result}")
-            return {"feedback": result, "score": "Unstructured response"}
+            return {
+                "feedback": result,
+                "score": {
+                    "content_accuracy": 0,
+                    "problem_solving_accuracy": 0
+                }
+            }
+
         
