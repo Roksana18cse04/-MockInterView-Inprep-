@@ -249,7 +249,6 @@ def extract_json_from_response(response_text: str) -> dict:
     json_str = response_text[start:end+1]
     return json.loads(json_str)
 
-def normalize_resume_json(data: dict) -> dict:
     """Ensure missing fields are null or empty list as appropriate."""
     # Define expected fields and their types
     expected = {

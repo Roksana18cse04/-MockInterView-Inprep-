@@ -54,7 +54,12 @@ def generate_answer(question):
 
 def problem_solving_feedback(data: InputData):
 
-    expected_answer = generate_answer(data.question)
+    if data.expected_answer is not None:
+        # If expected_answer is provided, use it directly
+        expected_answer = data.expected_answer
+    else:
+        expected_answer = generate_answer(data.question)
+
     print(f"Expected Answer--------------: {expected_answer}")
     if expected_answer is None:
         return {
@@ -107,6 +112,11 @@ def problem_solving_feedback(data: InputData):
                     "problem_solving_accuracy": <0–100>
                 }}
             }}
+            "problem_solving_feedback": (3–4 sentences max):
+            - Speak **directly** to the candidate using “you” (e.g., “You explained...”, “You could improve by...”)
+            - Focus on logical reasoning and structure.
+            - Do not mention background, experience, grammar, or personal style.
+            - Give structured feedback. Respond ONLY in valid JSON with keys: 'feedback' and 'score'.
             - Do not include any other text or explanations.
             """
 
