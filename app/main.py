@@ -1,6 +1,7 @@
 # app/main.py
 from fastapi import FastAPI
 from app.core.config import config  # Import configuration settings
+from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.endpoints.resume_extract_routes import resume_router as resume_extract_router
 from app.api.v1.endpoints.video_process import router as video_router
 from app.api.v1.endpoints.q_generator import router as q_generator_router
@@ -9,6 +10,21 @@ from app.api.v1.endpoints.aboutmeRoutes import router as aboutme_router
 
 app = FastAPI(
     root_path="/in-prep",
+)
+
+# 👇 List the frontend origins you want to allow
+origins = [
+    "http://localhost:5173",  # Vite default
+    "http://127.0.0.1:5173",  # Also safe to add this
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins, 
+    #allow_origins=["*"],# 👈 Only allow these origins
+    allow_credentials=True,
+    allow_methods=["*"],            # 👈 Allow all HTTP methods (GET, POST, etc.)
+    allow_headers=["*"],            # 👈 Allow all headers
 )
 
 # Include the video conversion router
@@ -27,15 +43,3 @@ app.include_router(overall_generator_router, prefix="/api/v1/overall_generator",
 @app.get("/")
 def read_root():
     return {"message": f"Welcome to the {config.PROJECT_NAME} API", "version": config.VERSION}
-    
-# # Add this at the bottom of your main.py
-# if __name__ == "__main__":
-#     import uvicorn
-#     import os
-    
-#     # Get the port from Render's environment variable, default to 8000 for local development
-#     port = int(os.environ.get("PORT", 8000))
-    
-#     uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=True)
-    
-
