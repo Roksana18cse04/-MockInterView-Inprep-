@@ -151,8 +151,8 @@ async def process_video(
                     "score": ps_score
                 },
                 "Inprep_Score": score,
-                "what_can_i_do_better": overall_feedback              
-                "Content_Score": ps_feedback["score"].get("content_accuracy", 0),
+                "what_can_i_do_better": overall_feedback,              
+                "Content_Score": ps_feedback["score"].get("content_accuracy", 0)
             }       
         }
     except Exception as e:
