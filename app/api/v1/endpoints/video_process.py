@@ -22,10 +22,10 @@ import requests
 
 @router.post("/process-video/")
 async def process_video(
-    qid: int = Form(...),
-    interview_id: int = Form(...),
-    questionBank_id: int = Form(...),
-    user_id: int = Form(...),
+    qid: str = Form(...),
+    interview_id: str = Form(...),
+    questionBank_id: str = Form(...),
+    user_id: str = Form(...),
     isSummary: bool = Form(...),
     islast: bool = Form(...),
     question: str = Form(...),
@@ -152,8 +152,8 @@ async def process_video(
                     "score": ps_score
                 },
                 "Inprep_Score": score,
-                "what_can_i_do_better": overall_feedback,
-                "Content_Score": ps_feedback["score"].get("content_accuracy", 0),
+                "what_can_i_do_better": overall_feedback,              
+                "Content_Score": ps_feedback["score"].get("content_accuracy", 0)
             }       
         }
     except Exception as e:
