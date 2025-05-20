@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 import requests
 import json
@@ -70,10 +70,13 @@ def problem_solving_feedback(data: InputData):
 
     print(f"Expected Answer--------------: {expected_answer}")
     if expected_answer is None:
-        return {
-            "feedback": "Error generating expected answer.",
-            "score": "Not available"
-        }
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "feedback": "Error generating expected answer.",
+                "score": "Not available"
+            }
+        )
     else:
         prompt = f"""
             You are an expert interviewer evaluating a candidate's answer in a mock technical interview.
