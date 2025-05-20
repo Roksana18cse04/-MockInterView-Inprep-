@@ -100,6 +100,7 @@ async def process_video(
         )
         print("input---------------",extracted_text)
         ps_feedback = problem_solving_feedback(input)
+        print("ps_feedback_response:----------", ps_feedback)
 
         # if ps_feedback["score"] == "Not available":
         #     ps_feedback["score"] = 0  # or None or any default you want

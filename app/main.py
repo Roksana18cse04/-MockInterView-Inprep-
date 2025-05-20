@@ -2,6 +2,7 @@
 from fastapi import FastAPI
 from app.core.config import config  # Import configuration settings
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
 from app.api.v1.endpoints.resume_extract_routes import resume_router as resume_extract_router
 from app.api.v1.endpoints.video_process import router as video_router
 from app.api.v1.endpoints.q_generator import router as q_generator_router
@@ -17,15 +18,17 @@ app = FastAPI(
 #     "http://localhost:5173",  # Vite default
 #     "http://127.0.0.1:5173",  # Also safe to add this
 # ]
+# # If you actually need to force HTTPS
+# app.add_middleware(HTTPSRedirectMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
-    # allow_origins=origins, 
-    allow_origins=["*"],           # 👈 Only allow these origins
-    allow_credentials=True,
-    allow_methods=["*"],            # 👈 Allow all HTTP methods (GET, POST, etc.)
-    allow_headers=["*"],            # 👈 Allow all headers
+    allow_origins=["*"],      
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
 
 # Include the video conversion router
 app.include_router(resume_extract_router,prefix="/api/v1/extract-resume", tags=["Resume Parser"])
