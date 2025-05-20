@@ -22,10 +22,10 @@ import requests
 
 @router.post("/process-video/")
 async def process_video(
-    qid: int = Form(...),
-    interview_id: int = Form(...),
-    questionBank_id: int = Form(...),
-    user_id: int = Form(...),
+    qid: str = Form(...),
+    interview_id: str = Form(...),
+    questionBank_id: str = Form(...),
+    user_id: str = Form(...),
     isSummary: bool = Form(...),
     islast: bool = Form(...),
     question: str = Form(...),
