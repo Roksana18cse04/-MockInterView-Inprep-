@@ -44,7 +44,7 @@ def generate_answer(question):
 
     # Make the API request
     try:
-        response = requests.post(url, headers=headers, json=payload, timeout=10)
+        response = requests.post(url, headers=headers, json=payload, timeout=20)
         response.raise_for_status()  # Check for HTTP errors
         result = response.json()["choices"][0]["message"]["content"]
         return result.strip()  # Return the generated answer
