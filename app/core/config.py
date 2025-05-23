@@ -1,10 +1,14 @@
 import os
+from pathlib import Path
 
 class Config:
     PROJECT_NAME = "Video to Audio Converter"
     VERSION = "1.0"
     ALLOWED_EXTENSIONS = {'mp4', 'avi', 'mov', 'mkv'}
     MAX_CONTENT_LENGTH = 100 * 1024 * 1024  # Max file size in bytes (100MB)
+
+    BASE_DIR = Path(__file__).resolve().parent.parent.parent
+    DATA_DIR = os.path.join(BASE_DIR, "data")
 
     # Update the path for the frames directory
     FRAMES_FOLDER = "data/frames"

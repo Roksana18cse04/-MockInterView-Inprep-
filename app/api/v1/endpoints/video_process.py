@@ -13,9 +13,9 @@ from app.core.config import config
 from app.models.request import InputData, FeedbackScore, FeedbackData
 import cloudinary
 import cloudinary.uploader
-
+import shutil
 import traceback
-
+from pathlib import Path
 router = APIRouter()
 
 import requests
@@ -79,7 +79,6 @@ async def process_video(
         )
 
         # Clean up the temporary video file after conversion
-        os.remove(temp_video_path)
 
         # problem solving feedback
         if not expected_answer or expected_answer.strip().lower() == "string" or expected_answer.strip() == "":
@@ -135,6 +134,9 @@ async def process_video(
 
         video_url = response['secure_url']
 
+        if Path(config.DATA_DIR).exists():
+            shutil.rmtree(config.DATA_DIR)
+            
         # Return the transcribed text, analysis result, and audio file name for download
         return {
             "qid": qid,
