@@ -49,14 +49,6 @@ async def process_video(
         # Check if the uploaded file is a valid video
         if not temp_video_path.lower().endswith(('.mp4', '.mov', '.avi', '.mkv', '.wmv ')):
             raise ValueError("The uploaded file is not a valid video file.")
-        
-        # --- Upload to Cloudinary ---
-        response = cloudinary.uploader.upload_large(
-            temp_video_path,
-            resource_type="video"
-        )
-
-        video_url = response['secure_url']
 
         # Convert the video to audio
         audio_file_path = convert_video_to_audio(temp_video_path, temp_audio_path)
@@ -134,6 +126,14 @@ async def process_video(
         )
         score=calculate_mock_interview_score(feedback_score)
         overall_feedback = generate_overall_feedback(feedback_data)
+
+        # --- Upload to Cloudinary ---
+        response = cloudinary.uploader.upload_large(
+            temp_video_path,
+            resource_type="video"
+        )
+
+        video_url = response['secure_url']
 
         # Return the transcribed text, analysis result, and audio file name for download
         return {
