@@ -32,9 +32,9 @@ class ProductionConfig(Config):
 import cloudinary
 
 cloudinary.config(
-  cloud_name = 'dbnf4vmma',
-  api_key = '467312763578418',
-  api_secret = 'Q1QNmgnx_boUcJGZa0QFmqtT4gE'
+  cloud_name = 'dymow3weu',
+  api_key = '861532457114872',
+  api_secret = 'FqeVniWSj6ljV6fK0LOF_Ur2MiE'
 )
 
 
