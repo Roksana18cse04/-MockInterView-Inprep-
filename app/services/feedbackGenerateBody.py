@@ -349,7 +349,7 @@ class BodyAnalysisService:
                 "max_tokens": 200,
             }
 
-            response = requests.post(url, headers=headers, json=payload, timeout=10)
+            response = requests.post(url, headers=headers, json=payload, timeout=60)
 
             response.raise_for_status()
             response_json = response.json()

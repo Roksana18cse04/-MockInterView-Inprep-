@@ -153,7 +153,7 @@ def problem_solving_feedback(data: InputData):
         }
 
         try:
-            response = requests.post(url, headers=headers, json=payload, timeout=15)
+            response = requests.post(url, headers=headers, json=payload, timeout=60)
             response.raise_for_status()
             response_data = response.json()
 

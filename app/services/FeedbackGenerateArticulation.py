@@ -111,7 +111,7 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             "presence_penalty": 0.0
         }
         # Send the request to OpenRouter API
-        response = requests.post(url, headers=headers, json=payload,timeout=10)
+        response = requests.post(url, headers=headers, json=payload,timeout=60)
         response.raise_for_status()
         response_json = response.json()
 
