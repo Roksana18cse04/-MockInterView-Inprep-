@@ -14,7 +14,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # Your OpenAI API key
 @router.post("/generate-questions")
 def generate_questions(topic: str):
     prompt = f"""
-        Generate interview questions based on the topic: "{topic}".
+        Generate speaking (verbal) interview questions based on the topic: "{topic}".
         The topic also includes a number indicating how many questions to generate (e.g., "3" in "python developer, 3 analytical").
         For each question, estimate an appropriate time limit in seconds based on complexity.
         Return the result as a valid Python list of dictionaries like:

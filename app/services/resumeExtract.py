@@ -216,7 +216,7 @@ async def parse_resume_with_openAI(text: str) -> Dict[str, Any]:
 
      # Make the API request
     try:
-        response = requests.post(url, headers=headers, json=payload, timeout=50)
+        response = requests.post(url, headers=headers, json=payload, timeout=90)
         response.raise_for_status()
         result = response.json()["choices"][0]["message"]["content"]
         if not result or not result.strip():

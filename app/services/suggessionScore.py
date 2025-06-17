@@ -52,7 +52,7 @@ def generate_overall_feedback(data: FeedbackData):
         "temperature": 0.7
     }
 
-    response = requests.post(OPENAI_API_URL, headers=headers, json=payload, timeout=10)
+    response = requests.post(OPENAI_API_URL, headers=headers, json=payload, timeout=60)
 
     # Parse the response and return the overall feedback
     if response.status_code == 200:
