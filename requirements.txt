@@ -158,3 +158,4 @@ transformers
 torch 
 sentencepiece
 httpx
+rapidfuzz
