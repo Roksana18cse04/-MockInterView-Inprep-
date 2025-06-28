@@ -26,10 +26,11 @@ def convert_audio_to_wav(input_path, output_path=None, sample_rate=16000):
         return None
 
 from faster_whisper import WhisperModel
-
-def transcribe_audio_to_text(audio_path: str, model_size: str = "medium"):
+import time
+def transcribe_audio_to_text(audio_path: str):
     # Load model (choose size: tiny, base, small, medium, large)
-    model = WhisperModel("small", device="cpu", compute_type="float32")
+    model = WhisperModel("small", device="cpu", compute_type="int8")
+    start= time.time()
     # Convert audio to WAV format if not already in that format
     wav_audio_path = convert_audio_to_wav(audio_path)
 
@@ -44,4 +45,6 @@ def transcribe_audio_to_text(audio_path: str, model_size: str = "medium"):
         print(f"[{segment.start:.2f} -> {segment.end:.2f}] {segment.text}")
 
     transcript = " ".join(segment.text for segment in segments)
+    end= time.time()
+    print("transcribe_time------", end-start)
     return transcript  # Return the first segment's text or empty string if none found
