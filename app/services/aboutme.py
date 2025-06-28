@@ -60,11 +60,11 @@ def generate_about_me(data: dict) -> dict:
 
         4. End your response with ONLY a single valid JSON object containing:
         {{
-        "about_me": "<the self-introduction text>",
-        "role_name": "<the inferred role>",
-        "is_position": true or false,
-        "position_id": "<the id if a match is found, otherwise null>",
-        "position_name": "<the matched position name if found, otherwise role_name>"
+            "about_me": "<the self-introduction text>",
+            "role_name": "<the inferred role>",
+            "is_position": true or false,
+            "position_id": "<the id if a match is found, otherwise null>",
+            "position_name": "<the matched position name if found, otherwise role_name>"
         }}
         example:
         {{
