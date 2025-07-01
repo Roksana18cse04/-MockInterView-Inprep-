@@ -7,29 +7,208 @@ from typing import List, Tuple
 from rapidfuzz import process
 from dotenv import load_dotenv
 # Load environment variables from .env file
-load_dotenv()
+load_dotenv(override=True)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-
 ALL_INTERVIEW_URL = "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllInterviews"
 ALL_POSITIONS_URL = "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllPositions"
 
 # ------------------ API FETCH HELPERS ------------------
 
+# def fetch_interviews() -> List[dict]:
+#     resp = requests.get(ALL_INTERVIEW_URL, timeout=30)
+#     resp.raise_for_status()
+#     return resp.json().get("data", [])
+
+# def fetch_positions(interview_id: str) -> List[dict]:
+
+#     url = f"https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllPositions?interviewId={interview_id}"
+#     resp = requests.get(url, timeout=30)
+#     print("fetch position---------------", resp)
+#     resp.raise_for_status()
+#     return resp.json().get("data", [])
+
+# # ------------------ FUZZY MATCH HELPERS ------------------
+
+# def match_interview_name(role_name: str, interviews: List[dict]):
+#     interview_names = [i["interview_name"] for i in interviews]
+#     match = process.extractOne(role_name, interview_names)
+#     if match and match[1] >= 85:
+#         matched_interview = interviews[match[2]]
+#         return True, matched_interview["_id"], matched_interview["interview_name"]
+#     return False, None, None
+
+# def match_position_name(position_name: str, interview_id: str, positions: List[dict]) -> Tuple[bool, str, str]:
+#     matched_positions = [p for p in positions if p.get("interview_id") == interview_id]
+#     pos_names = [pos["questionBank_name"] for pos in matched_positions]
+#     match = process.extractOne(position_name, pos_names)
+#     if match and match[1] >= 85:
+#         matched_position = matched_positions[match[2]]
+#         return True, matched_position["_id"], matched_position["questionBank_name"]
+#     return False, None, position_name
+
+# # ------------------ UPSERT INTERVIEW + POSITION ------------------
+
+# def update_position_skills(position_id: str, skills: List[str]) -> bool:
+#     payload = {"what_to_expect": skills}
+#     files = {
+#         'data': (None, json.dumps(payload), 'application/json'),
+#     }
+#     resp = requests.post(
+#         f"https://ai-interview-server-s2a5.onrender.com/api/v1/positions/update_question_bank_by_ai?question_bank_id={position_id}",
+#         files=files
+#     )
+#     resp.raise_for_status()
+#     return resp.status_code == 200
+
+# def match_or_create_interview(role_name: str, interview_detail: str) -> Tuple[bool, str, str, str]:
+
+#     interviews = fetch_interviews()
+#     is_matched, interview_id, interview_name = match_interview_name(role_name, interviews)
+#     print(f"interview match info: interview_id={interview_id} and interview_name={interview_name}")
+#     print("role based on cv--------", role_name)
+
+#     if is_matched:
+#         return True, interview_id, interview_name, "matched"
+    
+#     interview_name = role_name.strip()
+#     payload = {
+#         "interview_name": interview_name,
+#         "description": interview_detail
+        
+#     }
+
+#     # Send 'data' field as a JSON string in form-data
+#     files = {
+#         'data': (None, json.dumps(payload), 'application/json'),
+#     }
+
+#     try:
+#         resp = requests.post(
+#             "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/create_mock_interview_by_Ai",
+#             files=files
+#         )
+#         resp.raise_for_status()
+#         result = resp.json()
+
+#         if not result.get("success"):
+#             raise ValueError("Interview creation failed")
+
+#         created_interview = result["body"]
+#         interview_id = created_interview["_id"]
+#         interview_name = created_interview["interview_name"]
+#         print("Interview created successfully.")
+#         print("Interview ID:", interview_id)
+#         print("Interview Name:", interview_name)
+
+#     except requests.exceptions.HTTPError as http_err:
+#         print("🚨 Error creating interview:", http_err)
+#         print("Response content:", resp.text)
+#         raise
+
+
+# def match_or_create_position(
+#     position_name: str,
+#     interview_id: str,
+#     position_detail: str,
+#     skills: List[str],
+#     question_type: str = "Multiple Choice"
+# ) -> Tuple[bool, str, str, str]:
+#     positions = fetch_positions(interview_id)
+
+
+#     print("positions---------", positions)
+#     is_matched, position_id, position_name = match_position_name(position_name, interview_id, positions)
+#     print(f"position match info: position_id={position_id} and position_name={position_name}")
+
+#     if is_matched:
+#         updated = update_position_skills(position_id, skills)
+#         return True, position_id, position_name, "matched_and_updated" if updated else "matched"
+
+#     # Prepare the form-data payload
+#     payload = {
+#         "interview_id": interview_id,
+#         "questionBank_name": position_name.strip(),
+#         "duration": "45",  # Must be string for form-data
+#         "difficulty_level": "Beggener",
+#         "question_Type": question_type,
+#         "description": position_detail.strip(),
+#         "what_to_expect": json.dumps(skills)  # Send skills as JSON string
+#     }
+
+#     # Convert to form-data fields
+#     files = {
+#         'data': (None, json.dumps(payload), 'application/json')
+#     }
+
+#     try:
+#         resp = requests.post(
+#             "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/create_question_bank_by_Ai",
+#             files=files
+#         )
+#         resp.raise_for_status()
+#         result = resp.json()
+#         if not result.get("success"):
+#             raise ValueError("Position creation failed")
+
+#         created_position = result["body"]
+#         position_id = created_position["_id"]
+#         position_name = created_position["questionBank_name"]
+#         return False, position_id, position_name, "created"
+    
+#     except Exception as e:
+#         print(f"🚨 Error creating position: {e}")
+#         raise
+
+# # ------------------ MAIN PIPELINE PROCESS ------------------
+
+# def process_interview(
+#     role_name: str,
+#     interview_detail: str,
+#     position_name: str,
+#     position_detail: str,
+#     skills: List[str]
+# ) -> dict:
+#     # Step 1: Match or create interview
+#     interview_matched, interview_id, interview_name, interview_status = match_or_create_interview(
+#         role_name, interview_detail
+#     )
+
+#     # Step 2: Match or create position
+#     position_matched, position_id, position_name, position_status = match_or_create_position(
+#         position_name, interview_id, position_detail, skills
+#     )
+
+#     print(f"\nFinal Result:")
+#     print(f"Interview: {interview_status} | ID: {interview_id}, Name: {interview_name}")
+#     print(f"Position: {position_status} | ID: {position_id}, Name: {position_name}")
+#     return {
+#         "interview": {
+#             "matched": interview_matched,
+#             "id": interview_id,
+#             "name": interview_name,
+#             "status": interview_status
+#         },
+#         "position": {
+#             "matched": position_matched,
+#             "id": position_id,
+#             "name": position_name,
+#             "status": position_status
+#         }
+#     }
+# ------------------ FETCH HELPERS ------------------
 def fetch_interviews() -> List[dict]:
     resp = requests.get(ALL_INTERVIEW_URL, timeout=30)
     resp.raise_for_status()
     return resp.json().get("data", [])
 
 def fetch_positions(interview_id: str) -> List[dict]:
-
-    url = f"https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllPositions?interview_id={interview_id}"
+    url = f"https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllPositions?interviewId={interview_id}"
     resp = requests.get(url, timeout=30)
     print("fetch position---------------", resp)
     resp.raise_for_status()
     return resp.json().get("data", [])
 
 # ------------------ FUZZY MATCH HELPERS ------------------
-
 def match_interview_name(role_name: str, interviews: List[dict]):
     interview_names = [i["interview_name"] for i in interviews]
     match = process.extractOne(role_name, interview_names)
@@ -48,121 +227,59 @@ def match_position_name(position_name: str, interview_id: str, positions: List[d
     return False, None, position_name
 
 # ------------------ UPSERT INTERVIEW + POSITION ------------------
-
 def update_position_skills(position_id: str, skills: List[str]) -> bool:
     payload = {"what_to_expect": skills}
+    files = {
+        'data': (None, json.dumps(payload), 'application/json'),
+    }
     resp = requests.post(
         f"https://ai-interview-server-s2a5.onrender.com/api/v1/positions/update_question_bank_by_ai?question_bank_id={position_id}",
-        json=payload
+        files=files
     )
     resp.raise_for_status()
     return resp.status_code == 200
 
-def match_or_create_interview(role_name: str, interview_detail: str) -> Tuple[bool, str, str, str]:
-
-    interviews = fetch_interviews()
-    is_matched, interview_id, interview_name = match_interview_name(role_name, interviews)
-    print(f"interview match info: interview_id={interview_id} and interview_name={interview_name}")
-    print("role based on cv--------", role_name)
-
-    if is_matched:
-        res = requests.get(
-            f"https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllPositions?interview_id={interview_id}"
-        )
-        res.raise_for_status()  # optional: throws error if status != 200
-        res= res.json()
-        print("position fetch response---------", res)
-        return res['data']
-
+def create_interview(role_name: str, interview_detail: str) -> Tuple[str, str]:
+    interview_name = role_name.strip()
     payload = {
-        "description": "A mock interview for software developer candidates.",
-        "interview_name": "Software Developer 21x"
+        "interview_name": interview_name,
+        "description": interview_detail
     }
-
-    # Send 'data' field as a JSON string in form-data
     files = {
         'data': (None, json.dumps(payload), 'application/json'),
     }
+    resp = requests.post(
+        "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/create_mock_interview_by_Ai",
+        files=files
+    )
+    resp.raise_for_status()
+    result = resp.json()
+    created_interview = result["body"]
+    return created_interview["_id"], created_interview["interview_name"]
 
-    try:
-        resp = requests.post(
-            "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/create_mock_interview_by_Ai",
-            files=files
-        )
-        resp.raise_for_status()
-        result = resp.json()
-
-        if not result.get("success"):
-            raise ValueError("Interview creation failed")
-
-        created_interview = result["body"]
-        interview_id = created_interview["_id"]
-        interview_name = created_interview["interview_name"]
-        print("Interview created successfully.")
-        print("Interview ID:", interview_id)
-        print("Interview Name:", interview_name)
-
-    except requests.exceptions.HTTPError as http_err:
-        print("🚨 Error creating interview:", http_err)
-        print("Response content:", resp.text)
-        raise
-
-
-def match_or_create_position(
-    position_name: str,
-    interview_id: str,
-    position_detail: str,
-    skills: List[str],
-    question_type: str = "Multiple Choice"
-) -> Tuple[bool, str, str, str]:
-    positions = fetch_positions(interview_id)
-
-
-    print("positions---------", positions)
-    is_matched, position_id, position_name = match_position_name(position_name, interview_id, positions)
-    print(f"position match info: position_id={position_id} and position_name={position_name}")
-
-    if is_matched:
-        updated = update_position_skills(position_id, skills)
-        return True, position_id, position_name, "matched_and_updated" if updated else "matched"
-
-    # Prepare the form-data payload
+def create_position(position_name: str, interview_id: str, position_detail: str, skills: List[str], question_type: str = "Multiple Choice") -> Tuple[str, str]:
     payload = {
         "interview_id": interview_id,
         "questionBank_name": position_name.strip(),
-        "duration": "45",  # Must be string for form-data
-        "difficulty_level": "Intermediate",
+        "duration": "45",
+        "difficulty_level": "Beggener",
         "question_Type": question_type,
         "description": position_detail.strip(),
-        "what_to_expect": json.dumps(skills)  # Send skills as JSON string
+        "what_to_expect": json.dumps(skills)
     }
-
-    # Convert to form-data fields
     files = {
         'data': (None, json.dumps(payload), 'application/json')
     }
-
-    try:
-        resp = requests.post(
-            "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/create_question_bank_by_Ai",
-            files=files
-        )
-        resp.raise_for_status()
-        result = resp.json()
-        if not result.get("success"):
-            raise ValueError("Position creation failed")
-
-        created_position = result["body"]
-        position_id = created_position["_id"]
-        position_name = created_position["questionBank_name"]
-        return False, position_id, position_name, "created"
-    
-    except Exception as e:
-        print(f"🚨 Error creating position: {e}")
-        raise
+    resp = requests.post(
+        "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/create_question_bank_by_Ai",
+        files=files
+    )
+    resp.raise_for_status()
+    result = resp.json()
+    created_position = result["body"]
+    return created_position["_id"], created_position["questionBank_name"]
 
 # ------------------ MAIN PIPELINE PROCESS ------------------
-
 def process_interview(
     role_name: str,
     interview_detail: str,
@@ -170,27 +287,49 @@ def process_interview(
     position_detail: str,
     skills: List[str]
 ) -> dict:
-    # is_interview_matched, interview_id, interview_name, interview_status = match_or_create_interview(role_name, interview_detail)
-    interview_data = match_or_create_interview(role_name, interview_detail)
+    # Step 1: Try to match interview
+    interviews = fetch_interviews()
+    interview_matched, interview_id, interview_name = match_interview_name(role_name, interviews)
 
-    interview_id= interview_data[0]['_id']
-    # is_position_matched, position_id, matched_position_name, position_status = match_or_create_position(position_name, interview_id, position_detail, skills)
-    position_data = match_or_create_position(position_name, interview_id, position_detail, skills)
-    return position_data
-    # return {
-    #     "isMatchedInterview": is_interview_matched,
-    #     "isMatchedPosition": is_position_matched,
-    #     "interview_id": interview_id,
-    #     "interview_name": interview_name,
-    #     "interview_status": interview_status,
-    #     "position_id": position_id,
-    #     "position_name": matched_position_name,
-    #     "position_status": position_status,
-    #     "skills_updated": position_status in ["matched_and_updated", "created"],
-    #     "role_name": role_name,
-    #     "position_skills": skills
-    # }
+    if interview_matched:
+        # Step 2: Try to match position inside matched interview
+        positions = fetch_positions(interview_id)
+        position_matched, position_id, position_name = match_position_name(position_name, interview_id, positions)
 
+        if position_matched:
+            updated = update_position_skills(position_id, skills)
+            position_status = "matched_and_updated" if updated else "matched"
+        else:
+            position_id, position_name = create_position(position_name, interview_id, position_detail, skills)
+            position_status = "created"
+
+        interview_status = "matched"
+
+    else:
+        # Interview not matched → create new interview then create position
+        interview_id, interview_name = create_interview(role_name, interview_detail)
+        position_id, position_name = create_position(position_name, interview_id, position_detail, skills)
+        interview_status = "created"
+        position_status = "created"
+
+    print(f"\n📊 Final Result:")
+    print(f"Interview: {interview_status} | ID: {interview_id}, Name: {interview_name}")
+    print(f"Position: {position_status} | ID: {position_id}, Name: {position_name}")
+
+    return {
+        "interview": {
+            "matched": interview_matched,
+            "id": interview_id,
+            "name": interview_name,
+            "status": interview_status
+        },
+        "position": {
+            "matched": position_status in ["matched", "matched_and_updated"],
+            "id": position_id,
+            "name": position_name,
+            "status": position_status
+        }
+    }
 
 # Step 3: Update Position Skills
 def generate_about_me(data: dict) -> dict:
@@ -198,11 +337,9 @@ def generate_about_me(data: dict) -> dict:
 
     prompt = f"""
         You are an expert AI recruiter and interview assistant and also professional About me section writer.
-
         Your task is to analyze a candidate's resume data (provided in JSON format) and return a fully structured summary for use in an automated mock interview platform.
-
         This must include:
-        - A self-introduction
+        - A self-introduction for one para 
         - An inferred job role (based on skills + projects)
         - A mapping to a predefined interview framework
         - A filtered list of skills strictly relevant to the inferred role
@@ -347,7 +484,7 @@ def generate_about_me(data: dict) -> dict:
 
         # Remove unwanted newlines
         about_me = about_me.replace('\n\n', ' ').replace('\n', ' ')
-        result = process_interview(role_name, interview_detail, position_name, position_detail, skills)
+        result = process_interview(interview_name, interview_detail, position_name, position_detail, skills)
         print("----------", result)
         
         return  {
@@ -362,30 +499,74 @@ def generate_about_me(data: dict) -> dict:
 
 if __name__ == "__main__":
     data = (
-        "Hello. I am Roksana Akter, a recent graduate in Computer Science from "
-        "Bangabandhu Sheikh Mujibor Rahman Science and Technology University. "
-        "My passion lies in understanding the potential of machine learning, data analysis, "
-        "and software engineering. I am now eager to apply my knowledge to a Computer Trainer role "
-        "to empower students with practical insights and IT fundamentals. My technical expertise "
-        "spans across a wide range of programming languages such as Python, Java, C, C++, HTML, CSS, "
-        "JavaScript, and Bootstrap. I have also developed a strong understanding of database management "
-        "with tools like MySQL, PostgreSQL, and SQLServer. I have honed my ability to use data analysis "
-        "libraries like pandas, NumPy, and machine learning frameworks like TensorFlow, Keras, and PyTorch "
-        "to solve complex problems. One of my key accomplishments during my undergraduate studies was the "
-        "successful completion of two significant projects. The first project involved developing a pipeline "
-        "for converting audio files to text, implementing sentiment analysis, creating summarization models, "
-        "and building a question-answering system using Python, NLP, and Machine Learning technologies. "
-        "My second project was training and evaluating image classification models using the CIFAR-10 dataset, "
-        "where I achieved an accuracy of 65%-67% through model optimization and hyperparameter tuning. "
-        "What drives me is my passion for making technology accessible and understandable to all. I believe "
-        "that everyone can benefit from learning about technology, and as a Computer Trainer, my goal would be "
-        "to make this learning process as engaging and enjoyable as possible. My prior experiences, including "
-        "my academic projects and a training program on Data Analysis with Python, have equipped me with a broad "
-        "set of skills and a deep understanding of the subject. I believe this, combined with my passion for teaching "
-        "and sharing knowledge, makes me an excellent fit for a Computer Trainer position. In conclusion, I am eager "
-        "to bring my technological expertise, passion for education, and commitment to creating an engaging learning "
-        "environment to this role. I look forward to the opportunity to help students harness the power of technology "
-        "and apply it to solve real-world problems. Thank you for considering my application."
+        """        Marzia Sultana
+        📞 Phone: +8801XXXXXXXXX
+        ✉️ Email: marzia.sultana@email.com
+        📍 Address: Dhaka, Bangladesh
+        💼 LinkedIn: linkedin.com/in/marzia-sultana
+        🗂️ Portfolio (optional): marziasultana.com
+
+        Career Objective
+        Motivated and detail-oriented Human Resources professional with over [X] years of experience in recruitment, employee relations, performance management, and HR operations. Seeking to contribute my expertise in HR strategy and employee engagement to a dynamic organization where growth and innovation are valued.
+
+        Professional Experience
+        HR Executive
+        ABC Corporation Ltd., Dhaka
+        Jan 2021 – Present
+
+        Managed end-to-end recruitment for mid to senior-level positions.
+
+        Coordinated onboarding and orientation for new hires.
+
+        Implemented HR policies and ensured compliance with labor laws.
+
+        Conducted performance appraisals and managed employee grievances.
+
+        Assisted in organizing training and development programs.
+
+        HR Assistant
+        XYZ Group, Dhaka
+        Aug 2018 – Dec 2020
+
+        Supported daily HR operations including attendance, leave, and payroll.
+
+        Maintained employee records and HR databases.
+
+        Assisted in employee engagement and welfare initiatives.
+
+        Educational Background
+        Master of Business Administration (MBA) in Human Resource Management
+        University of Dhaka | 2018
+
+        Bachelor of Business Administration (BBA) in Management Studies
+        North South University | 2016
+
+        Key Skills
+        Recruitment & Talent Acquisition
+
+        Performance Management
+
+        Employee Relations
+
+        HR Policy & Compliance
+
+        Training & Development
+
+        HRIS & Payroll Systems
+
+        Communication & Interpersonal Skills
+
+        Conflict Resolution
+
+        Certifications
+        Certified HR Professional – BDJobs Training Institute (2022)
+
+        Workshop on Labor Law & HR Compliance – BASIS (2021)
+
+        Languages
+        Bengali (Native)
+
+        English (Fluent)"""
     )
 
     print("🔍 Processing interview generation...\n")
