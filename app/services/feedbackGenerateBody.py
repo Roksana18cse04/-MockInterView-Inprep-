@@ -7,8 +7,9 @@ import uuid
 from datetime import datetime
 from typing import List, Tuple, Dict, Optional
 import requests
-from dotenv import load_dotenv
+
 import numpy as np
+from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
