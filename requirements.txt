@@ -160,3 +160,4 @@ sentencepiece
 httpx
 rapidfuzz
 sentence-transformers
+tf-keras

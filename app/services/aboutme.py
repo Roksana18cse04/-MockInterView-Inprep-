@@ -197,13 +197,13 @@ def generate_about_me(data: dict) -> dict:
 
         ---
 
-        🔹 INPUT: Candidate Resume (JSON format):
+        INPUT: Candidate Resume (JSON format):
 
         {resume_str}
 
         ---
 
-        🔹 TASK 1: Analyze the resume to infer the best-fit job role.
+        TASK 1: Analyze the resume to infer the best-fit job role.
 
         - Use projects, achievements, and technical tools to infer a role
         - Do NOT rely only on job title or education
@@ -211,7 +211,7 @@ def generate_about_me(data: dict) -> dict:
 
         ---
 
-        🔹 TASK 2: Return a 2.5–3 minute self-introduction written in **first-person** ("I", "me") that includes:
+        TASK 2: Return a 2.5–3 minute self-introduction written in **first-person** ("I", "me") that includes:
         - My name and current job/role (inferred or mentioned)
         - Key technologies, frameworks, or tools I use
         - Notable projects and their outcomes
@@ -220,7 +220,7 @@ def generate_about_me(data: dict) -> dict:
 
         ---
 
-        🔹 TASK 3: Return only the tools, frameworks, platforms, or technologies that are **highly relevant to the inferred role**.
+        TASK 3: Return only the tools, frameworks, platforms, or technologies that are **highly relevant to the inferred role**.
 
         - Extract tools or technologies only — do NOT include category labels like "UI Design:", "UX Research:" etc.
         - Flatten any grouped skills into a plain list (e.g., "Figma", not "UI Design: Figma")
@@ -229,7 +229,7 @@ def generate_about_me(data: dict) -> dict:
 
         ---
 
-        🔹 TASK 4: Match the inferred role against this interview framework:
+        TASK 4: Match the inferred role against this interview framework:
 
         {{
         "interviews": [
@@ -279,7 +279,7 @@ def generate_about_me(data: dict) -> dict:
 
         --
 
-        🔹 TASK 5: Return ONLY this JSON object (no markdown, no explanations):
+        TASK 5: Return ONLY this JSON object (no markdown, no explanations):
 
         {{
         "about_me": "<the self-introduction>",
