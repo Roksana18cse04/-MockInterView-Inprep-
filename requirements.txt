@@ -159,3 +159,4 @@ torch
 sentencepiece
 httpx
 rapidfuzz
+sentence-transformers
