@@ -161,3 +161,4 @@ httpx
 rapidfuzz
 sentence-transformers
 tf-keras
+python-3.11.9
