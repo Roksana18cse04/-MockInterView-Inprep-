@@ -67,7 +67,7 @@ markdown-it-py
 MarkupSafe
 matplotlib
 mdurl
-mediapipe
+mediapipe==0.10.21
 ml_dtypes
 moviepy
 msgpack
