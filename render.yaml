@@ -3,11 +3,6 @@ services:
     name: backend-app
     env: python
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port 10000
-    envVars:
-      - key: OPENAI_API_KEY
-        value: YOUR_OPENAI_KEY_HERE
     build:
       environment:
         pythonVersion:  3.10
