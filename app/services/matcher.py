@@ -67,6 +67,7 @@ def match_position_name(position_name: str, positions: List[dict], threshold: fl
 
     if max_score >= threshold:
         matched = positions[best_index]
+        print("-----------",matched)
         return True, matched["_id"], matched["questionBank_name"]
     return False, None, position_name
 
