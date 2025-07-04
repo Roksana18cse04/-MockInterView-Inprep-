@@ -10,4 +10,4 @@ services:
         value: YOUR_OPENAI_KEY_HERE
     build:
       environment:
-        pythonVersion:  3.11
+        pythonVersion:  3.10
