@@ -67,7 +67,7 @@ markdown-it-py
 MarkupSafe
 matplotlib
 mdurl
-mediapipe==0.10.21
+mediapipe
 ml_dtypes
 moviepy
 msgpack
@@ -161,4 +161,3 @@ httpx
 rapidfuzz
 sentence-transformers
 tf-keras
-python-3.11.9
