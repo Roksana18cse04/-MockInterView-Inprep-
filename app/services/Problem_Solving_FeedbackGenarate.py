@@ -34,7 +34,7 @@ def generate_answer(question):
         "Content-Type": "application/json"
     }
     payload = {
-        "model": "gpt-4",  # Or "gpt-4-turbo", "gpt-3.5-turbo", depending on your access
+        "model": "gpt-4-turbo",  # Or "gpt-4-turbo", "gpt-3.5-turbo", depending on your access
         "messages": [
             {"role": "user", "content": prompt}
         ],
@@ -144,7 +144,7 @@ def problem_solving_feedback(data: InputData):
             "Referer": "https://your-domain.com"  # if you have a real domain, or just a placeholder
         }
         payload = {
-            "model": "gpt-4",  # or "anthropic/claude-3-opus-20240229"
+            "model": "gpt-4-turbo",  # or "anthropic/claude-3-opus-20240229"
             "messages": [
                 {"role": "user", "content": prompt}
             ],

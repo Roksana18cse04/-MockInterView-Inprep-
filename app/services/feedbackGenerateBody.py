@@ -183,6 +183,8 @@ class BodyAnalysisService:
                 ret, frame = cap.read()
                 if not ret:
                     break
+
+                frame = cv2.resize(frame, (360, 640)) # author marzia
                     
                 frame_count += 1
                 
@@ -342,7 +344,7 @@ class BodyAnalysisService:
                 "Referer": "https://your-domain.com"  # if you have a real domain, or just a placeholder
             }
             payload = {
-                "model": "gpt-4",  # or "anthropic/claude-3-opus-20240229"
+                "model": "gpt-4-turbo",  # or "anthropic/claude-3-opus-20240229"
                 "messages": [
                     {"role": "user", "content": prompt}
                 ],

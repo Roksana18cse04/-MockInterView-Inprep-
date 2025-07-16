@@ -288,7 +288,7 @@ def generate_about_me(data: dict) ->dict:
     
 
     payload = {
-        "model": "gpt-4",
+        "model": "gpt-4-turbo",
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": 600,
         "temperature": 0.7,

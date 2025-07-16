@@ -209,7 +209,7 @@ async def parse_resume_with_openAI(text: str) -> Dict[str, Any]:
     """
 
     payload = {
-        "model": "gpt-4",  # Specify GPT-4 model
+        "model": "gpt-4-turbo",  # Specify GPT-4 model
         "messages": [{"role": "user", "content": prompt_template.format(resume_text=text)}],
         "max_tokens": MAX_TOKENS  # Limit tokens to avoid exceeding the token budget
     }

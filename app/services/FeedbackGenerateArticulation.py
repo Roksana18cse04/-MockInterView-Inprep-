@@ -103,7 +103,7 @@ def generate_articulation_feedback(text: str, audio_metrics: dict) -> str:
             "Content-Type": "application/json"
         }
         payload = {
-            "model": "gpt-4",  
+            "model": "gpt-4-turbo",  
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0.7,
             "top_p": 1.0,

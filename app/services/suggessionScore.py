@@ -43,7 +43,7 @@ def generate_overall_feedback(data: FeedbackData):
     }
 
     payload = {
-        "model": "gpt-4",  # Adjust the model name if necessary
+        "model": "gpt-4-turbo",  # Adjust the model name if necessary
         "messages": [
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": prompt}

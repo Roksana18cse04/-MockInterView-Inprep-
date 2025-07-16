@@ -15,10 +15,12 @@ import cloudinary
 import cloudinary.uploader
 import shutil
 import traceback
+import time
 from pathlib import Path
 router = APIRouter()
 
 import requests
+
 
 @router.post("/process-video/")
 async def process_video(
@@ -33,6 +35,7 @@ async def process_video(
     file: UploadFile = File(...)
 ):
     try:
+        start_time = time.time()
         # Temporary paths based on config
         temp_video_path = os.path.join(config.TEMP_VIDEO_PATH, file.filename)
         temp_audio_filename = f"{file.filename.rsplit('.', 1)[0]}.mp3"
@@ -136,7 +139,10 @@ async def process_video(
 
         if Path(config.DATA_DIR).exists():
             shutil.rmtree(config.DATA_DIR)
-            
+        
+        end_time = time.time()
+        print("🧠 GPT-4-turbo Feedback generation time:", end_time - start_time, "seconds")    
+
         # Return the transcribed text, analysis result, and audio file name for download
         return {
             "qid": qid,
