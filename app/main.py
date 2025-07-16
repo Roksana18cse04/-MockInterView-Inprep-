@@ -9,6 +9,8 @@ from app.api.v1.endpoints.q_generator import router as q_generator_router
 from app.api.v1.endpoints.overall_generator import router as overall_generator_router
 from app.api.v1.endpoints.aboutmeRoutes import router as aboutme_router
 
+import utils.transport
+import utils.session
 app = FastAPI(
     root_path="/in-prep",
 )
