@@ -2,6 +2,7 @@ import os
 import json
 import requests
 import httpx
+import re 
 from typing import List, Tuple
 from rapidfuzz import process
 from app.services.matcher import find_new_skills, match_interview_name, match_position_name
@@ -12,7 +13,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 ALL_INTERVIEW_URL = "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllInterviews"
 ALL_POSITIONS_URL = "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllPositions"
 
-
+print(OPENAI_API_KEY)
 
 
 def fetch_interviews() -> List[dict]:
@@ -144,9 +145,9 @@ def process_interview(
         # Step 2: Try to match position inside matched interview
         positions = fetch_positions(interview_id)
         print("successfully fetched position-------", positions)
-        position_matched, position_id, position_name = match_position_name(position_name, interview_id, positions)
+        position_matched, position_id, position_name = match_position_name(position_name, positions)
 
-        if position_matched==True:
+        if position_matched:
             print("matched single position id--------------", position_id)
             updated = update_position_skills(position_id, skills)
             position_status = "matched_and_updated" if updated else "matched"
@@ -163,7 +164,7 @@ def process_interview(
         interview_status = "created"
         position_status = "created"
 
-    print(f"\n📊 Final Result:")
+    print(f"\nFinal Result:")
     print(f"Interview: {interview_status} | ID: {interview_id}, Name: {interview_name}")
     print(f"Position: {position_status} | ID: {position_id}, Name: {position_name}")
 
@@ -183,7 +184,7 @@ def process_interview(
     }
 
 # Step 3: Update Position Skills
-def generate_about_me(data: dict) -> dict:
+def generate_about_me(data: dict) ->dict:
     resume_str = json.dumps(data, indent=2, ensure_ascii=False)
 
     prompt = f"""
@@ -194,43 +195,31 @@ def generate_about_me(data: dict) -> dict:
         - An inferred job role (based on skills + projects)
         - A mapping to a predefined interview framework
         - A filtered list of skills strictly relevant to the inferred role
-
         ---
-
-        🔹 INPUT: Candidate Resume (JSON format):
-
+        INPUT: Candidate Resume (JSON format):
         {resume_str}
-
         ---
-
-        🔹 TASK 1: Analyze the resume to infer the best-fit job role.
-
+        TASK 1: Analyze the resume to infer the best-fit job role.
         - Use projects, achievements, and technical tools to infer a role
         - Do NOT rely only on job title or education
         - The role must match actual experience — not assumed interest or background
-
+        - If multiple roles are possible, choose the most prominent one and provide a justification for the choice
+        - role name and interview name are same in this case
         ---
-
-        🔹 TASK 2: Return a 2.5–3 minute self-introduction written in **first-person** ("I", "me") that includes:
+        TASK 2: Return a 2.5–3 minute self-introduction written in **first-person** ("I", "me") that includes:
         - My name and current job/role (inferred or mentioned)
         - Key technologies, frameworks, or tools I use
         - Notable projects and their outcomes
         - My motivation, values, and what drives me professionally
         - Why I’m a strong fit for the inferred role and a potential employer
-
         ---
-
-        🔹 TASK 3: Return only the tools, frameworks, platforms, or technologies that are **highly relevant to the inferred role**.
-
+        TASK 3: Return only the tools, frameworks, platforms, or technologies that are **highly relevant to the inferred role**.
         - Extract tools or technologies only — do NOT include category labels like "UI Design:", "UX Research:" etc.
         - Flatten any grouped skills into a plain list (e.g., "Figma", not "UI Design: Figma")
         - Exclude soft skills, outdated tech, or general-purpose methods like "Design Thinking", "Agile", "User Flows"
         - Return a clean list of only actionable and relevant tools a recruiter would expect for the role
-
         ---
-
-        🔹 TASK 4: Match the inferred role against this interview framework:
-
+        TASK 4: Match the inferred role against this interview framework:
         {{
         "interviews": [
             {{
@@ -275,11 +264,8 @@ def generate_about_me(data: dict) -> dict:
         Matching rules:
         - Match `role_name` to one of the `positionName` values only **if it is an exact or strong semantic match** (e.g., "Frontend Developer" ↔ "Frontend Engineer")
         - Do not try to guess or approximate a position — be precise
-
         --
-
-        🔹 TASK 5: Return ONLY this JSON object (no markdown, no explanations):
-
+        TASK 5: Return ONLY this JSON object (no markdown, no explanations):
         {{
         "about_me": "<the self-introduction>",
         "role_name": "<inferred best-fit job role>",
@@ -289,18 +275,12 @@ def generate_about_me(data: dict) -> dict:
         "positionDetail": "<what this position focuses on: tech, business, etc.>",
         "position_name": "<exact name to store this position>"
         }}
-
         ---
-
         STRICT OUTPUT RULES:
         - Respond ONLY with the valid JSON object
         - DO NOT include markdown formatting, comments, or extra text
         - The JSON must be parseable and appear ONLY on the final line
         """
-
-
-   
-
     headers = {
         "Authorization": f"Bearer {OPENAI_API_KEY}",
         "Content-Type": "application/json",
@@ -316,141 +296,54 @@ def generate_about_me(data: dict) -> dict:
 
     try:
         with httpx.Client(timeout=150) as client:
-            response = client.post("https://api.openai.com/v1/chat/completions", headers=headers, json=payload)
+            response = client.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers=headers,
+                json=payload
+            )
             response.raise_for_status()
 
         content = response.json()["choices"][0]["message"]["content"].strip()
-        print("content-------------------", content)
+        print("RAW content from OpenAI:\n", content)
 
-        result_json = json.loads(content)
-        about_me = result_json.get("about_me", "")
+        # Extract final JSON block using regex
+        match = re.search(r'\{[\s\S]+\}$', content)
+        if not match:
+            raise ValueError("No valid JSON object found in OpenAI response.")
+
+        json_block = match.group()
+        print("Extracted JSON block:\n", json_block)
+
+        # Parse safely
+        result_json = json.loads(json_block)
+        if not isinstance(result_json, dict):
+            raise ValueError("Parsed result is not a dictionary")
+
+        about_me = result_json.get("about_me", "").replace('\n\n', ' ').replace('\n', ' ')
         role_name = result_json.get("role_name", "")
         skills = result_json.get("skills", [])
         interview_detail = result_json.get("interviewDetail", "")
         position_name = result_json.get("positionName", "")
         position_detail = result_json.get("positionDetail", "")
 
-        # Remove unwanted newlines
-        about_me = about_me.replace('\n\n', ' ').replace('\n', ' ')
-        result = process_interview(role_name, interview_detail, position_name, position_detail, skills)
-        print("----------", result)
-        
-        return  {
+        # Defensive checks
+        if not all([role_name, position_name]):
+            raise ValueError("Missing critical fields from AI result")
+
+        print("Cleaned About Me:\n", about_me)
+
+        #Run core logic
+        result = process_interview(
+            role_name,
+            interview_detail,
+            position_name,
+            position_detail,
+            skills
+        )
+        print("Final Interview Result:\n", result)
+        return {
             "about_me": about_me,
-        } 
+        }
 
     except Exception as e:
-        print(f"Error: {e}")
-        
-
-
-
-if __name__ == "__main__":
-    # data = (
-    #     """        
-    #     Roksana Akter
-    #     UI/UX Designer
-    #     Email: roksana@example.com | Phone: +8801XXXXXXXXX | LinkedIn: linkedin.com/in/roksanaakter | Portfolio: roksana.design
-    #     Summary
-    #     Creative and detail-oriented UI/UX designer with 3+ years of experience designing user-centric digital experiences. Skilled in user research, wireframing, prototyping, and visual design to deliver impactful solutions. Passionate about bridging the gap between user needs and business goals.
-    #     Skills
-    #     UI Design: Figma, Adobe XD, Sketch UX Research: User interviews, Usability testing, Personas
-    #     Prototyping: InVision, Marvel, Axure
-    #     Frontend basics: HTML, CSS, JavaScript (optional but adds value)
-    #     Design Thinking, Agile methodologies
-    #     Wireframing & User Flows
-    #     Professional Experience
-    #     UI/UX Designer
-    #     Tech Solutions Ltd — Dhaka, Bangladesh
-    #     Jan 2022 – Present
-    #     Designed intuitive UI for web and mobile apps, improving user satisfaction by 30%.
-    #     Conducted user research and usability testing to identify pain points and refine designs.
-    #     Collaborated closely with developers to ensure pixel-perfect implementation.
-    #     Led redesign of company website resulting in 25% increase in user engagement.
-    #     Junior UX Designer
-    #     Creative Labs — Dhaka, Bangladesh
-    #     Jun 2020 – Dec 2021
-    #     Created wireframes, user flows, and prototypes for client projects.
-    #     Assisted in running A/B testing and analyzed user behavior data.
-    #     Participated in brainstorming sessions with cross-functional teams.
-    #     Education
-    #     Bachelor of Science in Computer Science
-    #     University of Dhaka
-    #     2016 – 2020
-    #     Projects
-    #     E-commerce Mobile App Redesign
-    #     Led end-to-end UI/UX design for a mobile shopping app, improving conversion rate by 20%.
-    #     Created user personas, wireframes, prototypes, and conducted usability testing.
-    #     Health Tracking Dashboard
-    #     Designed a dashboard for tracking fitness data, focusing on simplicity and data visualization.
-    #     Used Figma to deliver interactive prototypes for stakeholder reviews.
-    #     Certifications
-    #     Google UX Design Professional Certificate
-    #     Interaction Design Foundation: User Research
-    #     Languages
-    #     English (Fluent)
-    #     Bengali (Native)
-
-    #     """
-    # )
-
-    data = (
-        """
-        Tanvir Hossain
-        Professional Photographer
-        Email: tanvir.photo@example.com | Phone: +8801XXXXXXXXX | LinkedIn: linkedin.com/in/tanvirhossain | Portfolio: tanvirshots.com
-        Summary
-        Passionate and creative professional photographer with 5+ years of experience capturing compelling visual stories across events, portraits, and commercial shoots. Adept at using natural and studio lighting to create emotionally impactful and high-quality imagery. Committed to delivering client-focused visual solutions with a strong eye for detail and composition.
-
-        Skills
-        Photography: DSLR, Mirrorless Cameras, Canon, Nikon, Sony
-        Editing Tools: Adobe Photoshop, Lightroom, Capture One
-        Studio Equipment: Softboxes, Reflectors, Tripods, Flash
-        Specializations: Portrait Photography, Event Coverage, Product Shoots
-        Workflow: Color Correction, Retouching, Batch Editing, Image Cataloging
-        Client Management: Brief Interpretation, Moodboarding, Delivery Scheduling
-
-        Professional Experience
-        Freelance Photographer
-        Dhaka, Bangladesh
-        Jan 2021 – Present
-        Delivered over 200 client photography projects including weddings, corporate events, and portraits.
-        Managed all stages of the shoot: planning, setup, execution, editing, and delivery.
-        Consistently met deadlines and received 95%+ client satisfaction ratings.
-
-        Assistant Photographer
-        Visual Studios — Dhaka, Bangladesh
-        Jul 2018 – Dec 2020
-        Supported senior photographers on shoots and handled post-production editing.
-        Managed equipment setup and lighting for on-location and studio photography.
-        Assisted with concept development and photo retouching for commercial clients.
-
-        Education
-        Bachelor of Fine Arts in Photography
-        Pathshala South Asian Media Institute
-        2014 – 2018
-
-        Projects
-        Street Life Documentary Series
-        Created a 20-photo series documenting urban life in Old Dhaka, featured in local exhibitions.
-        Managed all phases from concept, shooting, to editing and curating for display.
-
-        Fashion Editorial Shoot
-        Led the creative direction and execution of a fashion editorial for a local boutique brand.
-        Coordinated with models, stylists, and makeup artists to produce a magazine-quality spread.
-
-        Certifications
-        Adobe Certified Expert – Photoshop CC
-        Nikon Professional Services Member
-
-        Languages
-        English (Fluent)
-        Bengali (Native)
-        """
-    )
-
-
-    print("🔍 Processing interview generation...\n")
-    result = generate_about_me(data)
-    print("\n📊 Final Result =======================")
-    print(json.dumps(result))
+        return {"error": str(e)}
