@@ -24,12 +24,12 @@ def convert_audio_to_wav(input_path, output_path=None, sample_rate=16000):
     except subprocess.CalledProcessError as e:
         print(f"Error during audio conversion: {e}")
         return None
-
-from faster_whisper import WhisperModel
+    
 import time
+from faster_whisper import WhisperModel
+model = WhisperModel("small", device="cuda", compute_type="float32")
+
 def transcribe_audio_to_text(audio_path: str):
-    # Load model (choose size: tiny, base, small, medium, large)
-    model = WhisperModel("small", device="cpu", compute_type="int8")
     start= time.time()
     # Convert audio to WAV format if not already in that format
     wav_audio_path = convert_audio_to_wav(audio_path)

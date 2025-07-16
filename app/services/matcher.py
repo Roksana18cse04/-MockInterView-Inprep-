@@ -1,7 +1,7 @@
 from sentence_transformers import SentenceTransformer, util
 from typing import List, Tuple
 
-model = SentenceTransformer('all-MiniLM-L6-v2')  # load once globally for reuse
+model = SentenceTransformer('all-MiniLM-L6-v2', device='cuda')  # load once globally for reuse
 
 def get_semantic_new_skills(old_skills: list, cv_skills: list, threshold: float = 0.75) -> list:
 

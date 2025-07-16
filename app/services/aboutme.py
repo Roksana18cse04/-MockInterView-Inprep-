@@ -276,7 +276,6 @@ def generate_about_me(data: dict) -> dict:
         - Match `role_name` to one of the `positionName` values only **if it is an exact or strong semantic match** (e.g., "Frontend Developer" ↔ "Frontend Engineer")
         - Do not try to guess or approximate a position — be precise
 
-
         --
 
         🔹 TASK 5: Return ONLY this JSON object (no markdown, no explanations):
