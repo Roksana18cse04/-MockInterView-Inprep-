@@ -9,16 +9,12 @@ from app.api.v1.endpoints.q_generator import router as q_generator_router
 from app.api.v1.endpoints.overall_generator import router as overall_generator_router
 from app.api.v1.endpoints.aboutmeRoutes import router as aboutme_router
 
+import utils.transport
+import utils.session
 app = FastAPI(
     root_path="/in-prep",
 )
 
-# # 👇 List the frontend origins you want to allow
-# origins = [
-#     "http://localhost:5173",  # Vite default
-#     "http://127.0.0.1:5173",  # Also safe to add this
-# ]
-# # If you actually need to force HTTPS
 # app.add_middleware(HTTPSRedirectMiddleware)
 
 app.add_middleware(

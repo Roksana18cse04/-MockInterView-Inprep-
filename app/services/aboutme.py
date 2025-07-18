@@ -184,7 +184,7 @@ def process_interview(
     }
 
 # Step 3: Update Position Skills
-def generate_about_me(data: dict) ->dict:
+async def generate_about_me(data: dict) ->dict:
     resume_str = json.dumps(data, indent=2, ensure_ascii=False)
 
     prompt = f"""
@@ -295,8 +295,8 @@ def generate_about_me(data: dict) ->dict:
     }
 
     try:
-        with httpx.Client(timeout=150) as client:
-            response = client.post(
+        async with httpx.AsyncClient(timeout=150) as client:
+            response = await client.post(
                 "https://api.openai.com/v1/chat/completions",
                 headers=headers,
                 json=payload
