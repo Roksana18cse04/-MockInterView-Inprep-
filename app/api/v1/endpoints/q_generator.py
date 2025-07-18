@@ -5,6 +5,7 @@ import requests
 import os
 import json
 from dotenv import load_dotenv
+import httpx
 
 router = APIRouter()
 
@@ -14,7 +15,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # Your OpenAI API key
 
 
 @router.post("/generate-questions")
-def generate_questions(topic: str):
+async def generate_questions(topic: str):
     prompt = f"""
         Generate speaking (verbal) interview questions based on the topic: "{topic}".
         The topic also includes a number indicating how many questions to generate (e.g., "3" in "python developer, 3 analytical").
@@ -49,13 +50,12 @@ def generate_questions(topic: str):
         "max_tokens": 500,
         "temperature": 0.7
     }
-
-    response = requests.post(
-        "https://api.openai.com/v1/chat/completions",
-        headers=headers,
-        json=body
-    )
-
+    async with httpx.AsyncClient(timeout=30) as client:
+        response = await client.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers=headers,
+            json=body
+        )
     # if response.status_code != 200:
     #     return {"error": response.json()}
     # # result = response.json()
