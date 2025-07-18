@@ -27,24 +27,28 @@ def convert_audio_to_wav(input_path, output_path=None, sample_rate=16000):
     
 import time
 from faster_whisper import WhisperModel
+
+# Load the medium model globally for reuse (more accurate but heavier)
 model = WhisperModel("small", device="cuda", compute_type="float32")
 
-def transcribe_audio_to_text(audio_path: str):
-    start= time.time()
-    # Convert audio to WAV format if not already in that format
+def transcribe_audio_to_text(audio_path: str) -> str:
+    start = time.time()
+    
+    # Convert to WAV if needed (make sure you have this function)
     wav_audio_path = convert_audio_to_wav(audio_path)
-
-    # Transcribe an audio file
+    
+    # Transcribe audio using the medium model
     segments_generator, info = model.transcribe(wav_audio_path)
-
-    # Convert generator to list
+    
     segments = list(segments_generator)
-
+    
     print(f"Detected language: {info.language}")
     for segment in segments:
         print(f"[{segment.start:.2f} -> {segment.end:.2f}] {segment.text}")
-
+    
     transcript = " ".join(segment.text for segment in segments)
-    end= time.time()
-    print("transcribe_time------", end-start)
-    return transcript  # Return the first segment's text or empty string if none found
+    
+    end = time.time()
+    print(f"Transcription took {end - start:.2f} seconds")
+    
+    return transcript

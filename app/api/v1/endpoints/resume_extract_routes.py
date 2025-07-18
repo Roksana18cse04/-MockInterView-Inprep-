@@ -4,7 +4,7 @@ from io import BytesIO
 import os
 from typing import Dict, Any
 from app.services.resumeExtract import extract_text_from_resume, parse_resume_with_openAI
-
+import asyncio
 resume_router = APIRouter()
 
 @resume_router.post("/extract-resume", response_model=Dict[str, Any])
@@ -24,7 +24,8 @@ async def extract_resume(file: UploadFile = File(...)):
 
         # Extract text
         pdf_file = BytesIO(contents)
-        resume_text = extract_text_from_resume(pdf_file)
+        resume_text = await asyncio.to_thread(extract_text_from_resume, pdf_file)
+
 
         # Parse with OpenRouter
         parsed_data = await parse_resume_with_openAI(resume_text)
