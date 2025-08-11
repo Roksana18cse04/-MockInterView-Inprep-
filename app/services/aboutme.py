@@ -6,12 +6,13 @@ import re
 from typing import List, Tuple
 from rapidfuzz import process
 from app.services.matcher import find_new_skills, match_interview_name, match_position_name
+from app.services.extract_json_from_response import extract_json_from_llm
 from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv(override=True)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-ALL_INTERVIEW_URL = "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllInterviews"
-ALL_POSITIONS_URL = "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllPositions"
+ALL_INTERVIEW_URL = "https://api.inprep.ai/api/v1/positions/getAllInterviews"
+ALL_POSITIONS_URL = "https://api.inprep.ai/api/v1/positions/getAllPositions"
 
 print(OPENAI_API_KEY)
 
@@ -22,7 +23,7 @@ def fetch_interviews() -> List[dict]:
     return resp.json().get("data", [])
 
 def fetch_positions(interview_id: str) -> List[dict]:
-    url = f"https://ai-interview-server-s2a5.onrender.com/api/v1/positions/getAllPositions?interviewId={interview_id}"
+    url = f"https://api.inprep.ai/api/v1/positions/getAllPositions?interviewId={interview_id}"
     resp = requests.get(url)
     resp.raise_for_status()
     return resp.json().get("data", [])
@@ -42,7 +43,7 @@ def update_position_skills(position_id: str, new_skills: List[str]) -> bool:
     try:
         # Step 1: Fetch current position data
         position_info = requests.get(
-            f"https://ai-interview-server-s2a5.onrender.com/api/v1/interview/get_question_bank?questionBank_id={position_id}",
+            f"https://api.inprep.ai/api/v1/interview/get_question_bank?questionBank_id={position_id}",
             # timeout=10
         )
         position_info.raise_for_status()
@@ -66,7 +67,7 @@ def update_position_skills(position_id: str, new_skills: List[str]) -> bool:
             'data': (None, json.dumps(payload), 'application/json'),
         }
         post_resp = requests.post(
-            f"https://ai-interview-server-s2a5.onrender.com/api/v1/positions/update_question_bank_by_ai?question_bank_id={position_id}",
+            f"https://api.inprep.ai/api/v1/positions/update_question_bank_by_ai?question_bank_id={position_id}",
             files=files
             # timeout=10
         )
@@ -91,7 +92,7 @@ def create_interview(role_name: str, interview_detail: str) -> Tuple[str, str]:
         'data': (None, json.dumps(payload), 'application/json'),
     }
     resp = requests.post(
-        "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/create_mock_interview_by_Ai",
+        "https://api.inprep.ai/api/v1/positions/create_mock_interview_by_Ai",
         files=files
     )
     resp.raise_for_status()
@@ -114,7 +115,7 @@ def create_position(position_name: str, interview_id: str, position_detail: str,
         'data': (None, json.dumps(payload), 'application/json')
     }
     resp = requests.post(
-        "https://ai-interview-server-s2a5.onrender.com/api/v1/positions/create_question_bank_by_Ai",
+        "https://api.inprep.ai/api/v1/positions/create_question_bank_by_Ai",
         files=files
     )
     resp.raise_for_status()
@@ -306,16 +307,20 @@ async def generate_about_me(data: dict) ->dict:
         content = response.json()["choices"][0]["message"]["content"].strip()
         print("RAW content from OpenAI:\n", content)
 
-        # Extract final JSON block using regex
-        match = re.search(r'\{[\s\S]+\}$', content)
-        if not match:
-            raise ValueError("No valid JSON object found in OpenAI response.")
+        result= extract_json_from_llm(content)
+        
+        # # Extract final JSON block using regex
+        # match = re.search(r'\{[\s\S]+\}$', content)
+        # if not match:
+        #     raise ValueError("No valid JSON object found in OpenAI response.")
 
-        json_block = match.group()
-        print("Extracted JSON block:\n", json_block)
+        # json_block = match.group()
+        # print("Extracted JSON block:\n", json_block)
 
-        # Parse safely
-        result_json = json.loads(json_block)
+        # # Parse safely
+        # result_json = json.loads(json_block)
+        result_json = result
+        print("----------------\n",result)
         if not isinstance(result_json, dict):
             raise ValueError("Parsed result is not a dictionary")
 

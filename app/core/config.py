@@ -9,6 +9,7 @@ class Config:
 
     BASE_DIR = Path(__file__).resolve().parent.parent.parent
     DATA_DIR = os.path.join(BASE_DIR, "data")
+    os.makedirs(DATA_DIR, exist_ok=True)
 
     # Update the path for the frames directory
     FRAMES_FOLDER = "data/frames"
@@ -32,10 +33,9 @@ class ProductionConfig(Config):
 import cloudinary
 
 cloudinary.config(
-  cloud_name = 'dymow3weu',
-  api_key = '861532457114872',
-  api_secret = 'FqeVniWSj6ljV6fK0LOF_Ur2MiE'
+  cloud_name = 'dmdyhkisk',
+  api_key = '851758166462787',
+  api_secret = 'IpWCSvvMDnk6BD8Dm795Nl4WMYU'
 )
-
 
 config = DevelopmentConfig  # Set the environment here (Development/Production)
